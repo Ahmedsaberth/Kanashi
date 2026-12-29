@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#eaf2fc">
 <title>دفتر الديون</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -85,6 +85,8 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
+/* من غير تكبير/تصغير بالصوابع أو بالضغط مرتين. السكرول عادي */
+*{touch-action:pan-x pan-y}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
 body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-tap-highlight-color:transparent;overflow:hidden;-webkit-font-smoothing:antialiased}
 /* خلفية ثابتة ملوّنة: مرسومة مرة واحدة ومش بتتحرك مع السكرول (خفيفة على الموبايل) */
@@ -257,7 +259,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .pad{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,minmax(52px,70px));gap:11px 8px;padding:0 16px 16px;height:410px;min-height:320px;flex:0 1000 auto}
 /* اللوحة أكبر 35%، وعلى الشاشات القصيرة بتصغر على قد المساحة بدل ما تغطي الخانات */
 .calc .scroll{flex:1 1 auto}
-.key{height:100%;min-height:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:16px;border:1px solid var(--glass-line);background:linear-gradient(160deg,var(--glass2),var(--glass));box-shadow:0 2px 6px rgba(31,60,110,.06),var(--hi);font-size:32px;font-weight:500;color:var(--text);display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.key{height:100%;min-height:0;-webkit-tap-highlight-color:transparent;border-radius:16px;border:1px solid var(--glass-line);background:linear-gradient(160deg,var(--glass2),var(--glass));box-shadow:0 2px 6px rgba(31,60,110,.06),var(--hi);font-size:32px;font-weight:500;color:var(--text);display:grid;place-items:center;user-select:none;-webkit-user-select:none}
 .key.op{background:var(--blue-soft);color:var(--blue);border-color:transparent}
 .key.fn{background:var(--soft);color:var(--blue);font-size:25px;font-weight:600;border-color:transparent}
 .key .ic{width:36px;height:36px}
@@ -2138,6 +2140,9 @@ function swEnd(e){
 document.addEventListener('pointerup',swEnd); document.addEventListener('pointercancel',swEnd);
 document.addEventListener('click',e=>{if(swEat){swEat=false; if(e.target.closest('.sw')&&!e.target.closest('.swact')){e.stopPropagation();e.preventDefault()}}},true);
 document.addEventListener('scroll',()=>{if(swOpen) swClose()},true);
+
+// الآيفون بيتجاهل user-scalable، فبنوقف حركة التكبير هنا
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 
 // لوحة الأرقام: اهتزاز خفيف وحواف حمراء مع كل ضغطة (الحواف بتفضل لحظة عشان تبان حتى في اللمسة السريعة)
 document.addEventListener('pointerdown',e=>{
