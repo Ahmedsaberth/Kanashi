@@ -1,12 +1,12 @@
 // غيّر رقم النسخة ده كل ما تعدّل index.html عشان الموبايل ياخد التحديث
-const CACHE = 'daftar-v9';
+const CACHE = 'daftar-v10';
 // الخطوط والمكتبات في كاش منفصل ثابت، عشان التحديث مايمسحهاش وتتحمّل من جديد
 const LIBS = 'daftar-libs';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))) /* من السيرفر مباشرة، مش من كاش المتصفح القديم */).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
