@@ -241,7 +241,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 /* ===== Calculator ===== */
 .cdisp{margin:4px 16px 0;padding:14px 18px 16px;border-radius:20px}
-.cexpr{font-size:15px;color:var(--muted);min-height:20px;direction:ltr;text-align:right;word-break:break-all}
+.cexpr{font-size:17px;font-weight:600;color:var(--text);min-height:26px;line-height:26px;margin-top:4px;direction:ltr;text-align:left;word-break:break-all}
+.cexpr.op{text-align:right}
 .camt{font-size:40px;font-weight:700;margin-top:2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chint{font-size:13px;font-weight:600;margin-top:6px}
 .cmeta{padding:12px 16px 4px;display:flex;flex-direction:column;gap:9px}
@@ -697,11 +698,16 @@ function homeTotals(st){
     ${card('green',IC.down,'عليك للعملاء','take',sum('nt'),n=>n?`${n} عميل ليهم فلوس عندك`:'مش عليك حاجة لحد')}
   </div>`;
 }
+// الرئيسية: بس لو النسخة السحابية محتاجة قرار (الرفع بيبقى واقف). تذكير النسخة الاحتياطية مكانه الإعدادات.
+function cloudAskBanner(){
+  if(settings.backupSnooze>Date.now()) return '';
+  if(cloud.token&&cloud.ask) return `<div class="banner glass t-amber"><span class="tile c-amber">${IC.cloud}</span><span class="bt">فيه نسخة سحابية محتاجة قرارك</span><button class="go" data-act="cloud-restore">راجعها</button><button class="x" data-act="snooze" aria-label="إخفاء">${IC.x}</button></div>`;
+  return '';
+}
 function backupBanner(){
   if(!S.txs.length&&!S.cash.length) return '';
   const now=Date.now();
   if(settings.backupSnooze>now) return '';
-  if(cloud.token&&cloud.ask) return `<div class="banner glass t-amber"><span class="tile c-amber">${IC.cloud}</span><span class="bt">فيه نسخة سحابية محتاجة قرارك</span><button class="go" data-act="cloud-restore">راجعها</button><button class="x" data-act="snooze" aria-label="إخفاء">${IC.x}</button></div>`;
   if(cloud.token&&cloud.last&&now-cloud.last<7*DAY) return '';
   if(settings.lastBackup&&now-settings.lastBackup<7*DAY) return '';
   const msg=settings.lastBackup?`آخر نسخة احتياطية ${relDay(settings.lastBackup)}`:'لسه ماعملتش نسخة احتياطية لبياناتك';
@@ -715,11 +721,7 @@ function renderHome(){
       ${topbar(IC.book,'دفتر الديون')}
       ${installBanner()}
       ${homeTotals(st)}
-      <div class="quick">
-        <button class="qbtn glass" data-act="reports"><span class="tile c-violet">${IC.chart}</span><span class="l">التقارير<small>الحركة شهر بشهر</small></span></button>
-        <button class="qbtn glass" data-act="all-report"><span class="tile c-blue">${IC.pdf}</span><span class="l">ملف PDF<small>أرصدة كل العملاء</small></span></button>
-      </div>
-      ${backupBanner()}
+      ${cloudAskBanner()}
       <div class="sec-title"><span>العملاء <span class="cnt">(${n})</span></span>${filtered?`<button class="pill amber" data-act="filter">فيه فلتر شغّال</button>`:''}</div>
       <div class="toolrow">
         <label class="search glass">${IC.search}<input id="q" type="search" placeholder="ابحث بالاسم أو الرقم" value="${esc(S.q)}" autocomplete="off"></label>
@@ -865,7 +867,7 @@ function renderCalc(){
       <span></span>
     </div>
     <div class="scroll">
-      <div class="cdisp glass" id="cdisp"><div class="cexpr" id="cexpr"></div><div class="camt" id="camt"></div><div class="chint" id="chint"></div></div>
+      <div class="cdisp glass" id="cdisp"><div class="camt" id="camt"></div><div class="cexpr" id="cexpr"></div><div class="chint" id="chint"></div></div>
       <div class="cmeta">
         <div class="seg" role="radiogroup" aria-label="نوع المعاملة">
           ${types.map(([v,l])=>`<button class="t-${tclass(v)} ${k.type===v?'on':''}" data-act="ctype" data-t="${v}">${l}</button>`).join('')}
@@ -907,14 +909,16 @@ function renderCalc(){
 function updateCalc(){
   const k=S.calc; if(!k) return;
   const v=evalExpr(k.expr), ok=isFinite(v), C=curOf(k.cur), g=neg(k.type), cash=k.book==='cash';
-  $('#cexpr').textContent=/[+−×÷%]/.test(k.expr)?k.expr:'';
   $('#cdisp').className='cdisp glass '+(g?'t-red':'t-green');
   const a=$('#camt');
   a.className='camt '+(g?'red':'green');
-  // الرقم بيظهر زي ما اتكتب بالظبط: النقطة والكسور مش بتظهر غير لما تكتبها
-  const simple=!/[+−×÷%]/.test(k.expr);
-  const shown=simple?(k.expr||'0'):(v<0?'-':'')+String(Math.abs(v));
-  a.innerHTML=ok?`<span class="num">${shown}</span><span class="cur">${C.label}</span>`:'قسمة على صفر';
+  // الخانة الكبيرة: الرقم اللي بيتكتب دلوقتي بس (100 ← ‎100× ← 5 ← 5.85)
+  // السطر الصغير تحتها: العملية كاملة والناتج (100×5.85 = 585)، والناتج هو اللي بيتسجّل
+  const simple=!/[+−×÷%]/.test(k.expr), opEnd=OPS.includes(k.expr.slice(-1))&&k.expr!=='';
+  const shown=simple?(k.expr||'0'):k.expr.match(/[^+−×÷]*[+−×÷]?$/)[0];
+  a.innerHTML=`<span class="num">${shown}</span>${simple&&(!k.expr||k.fresh)?`<span class="cur">${C.label}</span>`:''}`;
+  const x=$('#cexpr'); x.className='cexpr'+(opEnd?' op':'');
+  x.textContent=simple?'':`${opEnd?k.expr.slice(0,-1):k.expr} = ${ok?v:'قسمة على صفر'}`;
   const h=$('#chint'); h.className='chint '+(g?'red':'green');
   h.textContent=cash?(g?'فلوس صرفتها ← الرصيد هيقل':'فلوس دخلت ← الرصيد هيزيد'):(g?'إديت العميل ← اللي عليه هيزيد':'استلمت من العميل ← اللي عليه هيقل');
   const s=$('#save'), lbl=calcTypes(cash).find(x=>x[0]===k.type)[1];
@@ -1195,6 +1199,7 @@ function renderMore(){
   app.innerHTML=`<div class="screen">
     <div class="scroll">
       <div class="page-title">الإعدادات</div>
+      ${backupBanner()}
       ${installCard()}
       <div class="card set">
         ${setHead(IC.shield,'c-amber','النسخ الاحتياطي')}
@@ -1229,7 +1234,10 @@ function renderMore(){
       </div>
       <div class="card set">
         ${setHead(IC.pdf,'c-red','التقارير')}
-        <button class="btn soft" style="margin:0" data-act="all-report">ملف أرصدة كل العملاء (PDF)</button>
+        <div class="quick" style="padding:0;margin:0">
+          <button class="qbtn glass" data-act="reports"><span class="tile c-violet">${IC.chart}</span><span class="l">التقارير<small>الحركة شهر بشهر</small></span></button>
+          <button class="qbtn glass" data-act="all-report"><span class="tile c-blue">${IC.pdf}</span><span class="l">ملف PDF<small>أرصدة كل العملاء</small></span></button>
+        </div>
         <div class="hint">كشف حساب عميل واحد بتلاقيه من زرار «كشف حساب» في صفحته.</div>
       </div>
       <div class="card set" style="margin-bottom:20px">
