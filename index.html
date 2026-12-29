@@ -791,7 +791,7 @@ function renderCustomer(){
       ${c.archived?`<div class="archbar glass t-amber"><span class="tile c-amber" style="width:32px;height:32px;border-radius:10px">${IC.archive}</span><span>العميل ده في الأرشيف ومش ظاهر في القايمة</span><button data-act="unarchive">إرجاع</button></div>`:''}
       <div class="quick three">
         <button class="qbtn glass" data-act="statement"><span class="tile c-violet">${IC.pdf}</span>كشف حساب</button>
-        <button class="qbtn glass" data-act="wa-remind"><span class="tile c-teal">${IC.wa}</span>تذكير واتساب</button>
+        <button class="qbtn glass" data-act="wa-image"><span class="tile c-teal">${IC.wa}</span>إرسال واتساب</button>
         <button class="qbtn glass" data-act="cust-info"><span class="tile c-blue">${IC.user}</span>بيانات العميل</button>
       </div>
       <div class="sec-title"><span>سجل المعاملات <span class="cnt">(${list.length})</span></span></div>
@@ -1295,7 +1295,7 @@ function custInfo(){
     <div class="kv"><span class="k">عدد المعاملات</span><span class="num">${n}</span></div>
     <div class="kv" style="margin-bottom:8px"><span class="k">اتضاف</span><span>${dateLabel(c.createdAt)}</span></div>
     ${c.phone?`<a class="opt" href="tel:${esc(latin(c.phone).replace(/[^\d+]/g,''))}">${IC.phone}اتصال</a>`:''}
-    <button class="opt" data-act="wa-remind">${IC.wa}تذكير على واتساب</button>
+    <button class="opt" data-act="wa-remind">${IC.wa}تذكير على واتساب (رسالة نصية)</button>
     <button class="opt" data-act="edit-customer">${IC.edit}تعديل البيانات</button>
     <button class="opt" data-act="${c.archived?'unarchive':'archive'}">${IC.archive}${c.archived?'إرجاع من الأرشيف':'نقل للأرشيف'}</button>
     <button class="opt danger" data-act="del-customer">${IC.trash}حذف العميل</button>`);
@@ -1753,6 +1753,98 @@ function waReminder(){
   if(sheet) sheetContent(html,mount); else openSheet(html,mount);
 }
 
+/* ================= صورة الحساب للواتساب ================= */
+// مرسومة مباشرة على canvas بألوان الوضع الليلي (من غير مكتبات)، فبتطلع بسرعة ومن غير نت.
+const IMG_TX=10;
+function accountCanvas(c){
+  const P={bg:'#0b1320',card:'#17212f',line:'rgba(255,255,255,.10)',box:'rgba(255,255,255,.065)',text:'#e6eef8',muted:'#8ba2bf',red:'#ff8080',green:'#6cc873',redS:'rgba(255,128,128,.14)',greenS:'rgba(108,200,115,.15)',zeroS:'rgba(74,162,255,.10)'};
+  const k=ccode(c), cur=curOf(k).label, list=customerTxs(c.id), runs=[]; let run=0, tg=0, tt=0;
+  for(const t of list){const g=t.type==='give'; run+=g?t.amount:-t.amount; if(g) tg+=t.amount; else tt+=t.amount; runs.push(run)}
+  const from=Math.max(0,list.length-IMG_TX), rows=list.slice(from).map((t,i)=>({t,r:runs[from+i]})).reverse();
+  const W=540, M=20, R=W-M, rowH=x=>x.t.note?96:76, GAP=8, Q=2;
+  const H=84+226+48+(rows.length?rows.reduce((h,x)=>h+rowH(x)+GAP,0):60)+42;
+  const cv=document.createElement('canvas'); cv.width=W*Q; cv.height=H*Q;
+  const x=cv.getContext('2d'); x.scale(Q,Q); x.direction='rtl'; x.textBaseline='alphabetic';
+  const fam=getComputedStyle(document.body).fontFamily, col=b=>b>0?P.red:b<0?P.green:P.muted;
+  const font=(z,w)=>{x.font=`${w} ${z}px ${fam}`};
+  const box=(X,Y,w,h,rad,fill,stroke)=>{x.beginPath(); x.roundRect(X,Y,w,h,rad); if(fill){x.fillStyle=fill;x.fill()} if(stroke){x.strokeStyle=stroke;x.lineWidth=1;x.stroke()}};
+  // نص بيتقص بـ «…» لو أطول من المساحة
+  const text=(str,X,Y,z,w,color,align='right',max=0)=>{
+    font(z,w); x.fillStyle=color; x.textAlign=align; str=String(str);
+    if(max&&x.measureText(str).width>max){let a=[...str]; while(a.length&&x.measureText(a.join('')+'…').width>max) a.pop(); str=a.join('')+'…'}
+    x.fillText(str,X,Y); return x.measureText(str).width;
+  };
+  // الرقم وبعده العملة على شماله، والخط بيصغر لوحده لو المبلغ كبير
+  const amount=(v,X,Y,z,color,align='right',max=1e4)=>{
+    const n=fmt(v,k); let cz, nw, cw;
+    for(;;z--){cz=Math.round(z*.68); font(z,700); nw=x.measureText(n).width; font(cz,500); cw=x.measureText(cur).width; if(nw+cw+6<=max||z<10) break}
+    const right=align==='right'?X:X+nw+cw+6;
+    text(n,right,Y,z,700,color); x.globalAlpha=.85; text(cur,right-nw-6,Y,cz,500,color); x.globalAlpha=1; return nw+cw+6;
+  };
+  const glow=(X,Y,rad,color)=>{const g=x.createRadialGradient(X,Y,0,X,Y,rad); g.addColorStop(0,color); g.addColorStop(1,'rgba(11,19,32,0)'); x.fillStyle=g; x.fillRect(0,0,W,H)};
+  x.fillStyle=P.bg; x.fillRect(0,0,W,H); glow(W*.9,0,300,'rgba(42,140,240,.20)'); glow(0,H*.45,260,'rgba(20,165,148,.10)');
+  // الهيدر: اسم العميل، واسم الدفتر والتاريخ
+  const now=Date.now(), nt=hm(now);
+  text(cleanName(c.name)||c.name,R,42,23,700,P.text,'right',310);
+  text('كشف حساب',R,65,13.5,500,P.muted);
+  text(settings.shop,M,42,15,700,P.text,'left',170);
+  text(`${dmy(now)}  ${nt.t} ${nt.ap}`,M,65,13,500,P.muted,'left');
+  // كارت الرصيد
+  let y=84; box(M,y,W-2*M,210,20,P.card); const g=x.createLinearGradient(M,y,W-M,y+210); g.addColorStop(0,run>0?P.redS:run<0?P.greenS:P.zeroS); g.addColorStop(.75,'rgba(11,19,32,0)');
+  box(M,y,W-2*M,210,20,g,run>0?'rgba(255,128,128,.30)':run<0?'rgba(108,200,115,.30)':P.line);
+  text('الرصيد الحالي',R-20,y+34,15,600,P.muted);
+  const pill=run>0?'عليه':run<0?'له':'خالص'; font(13.5,700); const pw=x.measureText(pill).width+24;
+  box(M+20,y+15,pw,27,10,run>0?P.redS:run<0?P.greenS:P.zeroS); text(pill,M+20+pw/2,y+33.5,13.5,700,col(run),'center');
+  amount(run,R-20,y+84,38,col(run),'right',W-2*M-40);
+  text(run>0?'المبلغ ده مستحق على العميل':run<0?'المبلغ ده مستحق للعميل':'الحساب خالص',R-20,y+111,14.5,600,col(run));
+  const bw=(W-2*M-40-10)/2, mini=(X,l,v,color)=>{box(X,y+130,bw,62,14,P.box,P.line); text(l,X+bw-14,y+153,13,500,P.muted); amount(v,X+bw-14,y+179,17,color,'right',bw-28)};
+  mini(R-20-bw,'إجمالي أعطيت',tg,P.red); mini(M+20,'إجمالي أخذت',tt,P.green);
+  // المعاملات
+  y=84+226+26; const tw=text(list.length>IMG_TX?`آخر ${IMG_TX} معاملات`:'سجل المعاملات',R-4,y,17,700,P.text);
+  text(list.length>IMG_TX?`(من ${list.length})`:`(${list.length})`,R-4-tw-7,y,14,500,P.muted);
+  y+=22;
+  if(!rows.length) text('مفيش معاملات لسه',W/2,y+28,15,500,P.muted,'center');
+  for(const o of rows){
+    const t=o.t, give=t.type==='give', color=give?P.red:P.green, h=rowH(o), tm=hm(t.date);
+    box(M,y,W-2*M,h,18,P.card,P.line); box(R-12-44,y+16,44,44,14,give?P.redS:P.greenS);
+    const cx=R-34, cy=y+38, d=give?-1:1; x.strokeStyle=color; x.lineWidth=2.4; x.lineCap=x.lineJoin='round';
+    x.beginPath(); x.moveTo(cx,cy-9); x.lineTo(cx,cy+9); x.moveTo(cx-7,cy+d*2); x.lineTo(cx,cy+d*9); x.lineTo(cx+7,cy+d*2); x.stroke();
+    text(give?'أعطيت':'أخذت',R-70,y+32,16.5,700,color);
+    text(`${dmy(t.date)} · ${tm.t} ${tm.ap}`,R-70,y+56,13,500,P.muted);
+    if(t.note) text(t.note.replace(/\s+/g,' '),R-70,y+81,13.5,500,P.text,'right',W-2*M-90);
+    amount(t.amount,M+16,y+32,18,color,'left',210);
+    const rw=amount(o.r,M+16,y+56,12.5,col(o.r),'left',150); text('الرصيد بعدها',M+16+rw+6,y+56,12,500,P.muted,'left');
+    y+=h+GAP;
+  }
+  text(`${settings.shop} · الأرصدة حتى ${dmy(now)}`,W/2,H-18,12.5,500,P.muted,'center');
+  return cv;
+}
+let waImg=null, waImgBusy=false;
+async function waImage(){
+  const c=getC(S.cid); if(!c||waImgBusy) return; waImgBusy=true;
+  try{
+    const blob=await new Promise((res,rej)=>accountCanvas(c).toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.88));
+    waImg={cid:c.id,url:'',file:new File([blob],`حساب-${(cleanName(c.name)||'عميل').replace(/[\\/:*?"<>|\s]+/g,'-')}-${ymd(Date.now())}.jpg`,{type:'image/jpeg'})};
+    if(canShareImg()) await shareImage(); else waImageSheet();
+  }catch(e){toast('تعذّر تجهيز الصورة')}
+  finally{waImgBusy=false}
+}
+function canShareImg(){try{return !!(navigator.canShare&&navigator.canShare({files:[waImg.file]}))}catch(e){return false}}
+async function shareImage(){
+  if(!waImg) return;
+  try{await navigator.share({files:[waImg.file]})}
+  catch(e){if(e&&e.name==='AbortError') return; if(!sheet) waImageSheet(); else toast('المشاركة مش متاحة، نزّل الصورة وابعتها من واتساب')}
+}
+// بتظهر بس لو قايمة المشاركة ماقدرتش تفتح لوحدها
+function waImageSheet(){
+  const c=getC(waImg.cid), url=URL.createObjectURL(waImg.file); setTimeout(()=>URL.revokeObjectURL(url),60000);
+  openSheet(`<h3>صورة الحساب جاهزة</h3>
+    <img src="${url}" alt="صورة الحساب" style="display:block;max-width:100%;max-height:45vh;margin:0 auto 10px;border-radius:14px">
+    ${canShareImg()?'<button class="btn wa" data-act="wa-img-share">إرسال على واتساب</button>':''}
+    <button class="btn soft" data-act="wa-img-dl">تنزيل الصورة</button>
+    <a class="btn soft" href="${esc(c&&c.phone?`https://wa.me/${waPhone(c.phone,ccode(c))}`:'https://wa.me/')}" target="_blank" rel="noopener">فتح واتساب</a>`);
+}
+
 /* ================= Monthly reports ================= */
 const ymKey=(y,m)=>y*12+m;
 const keyYM=k=>({y:Math.floor(k/12),m:k%12});
@@ -1986,6 +2078,9 @@ document.addEventListener('click',e=>{
     case 'wa-share': waShare(); break;
     case 'wa-dl': {const o=S.rep&&S.rep.out; if(o) saveFile(o.name,o.blob,'application/pdf').then(ok=>ok&&toast('اتنزّل ملف الـPDF'));} break;
     case 'wa-remind': waReminder(); break;
+    case 'wa-image': waImage(); break;
+    case 'wa-img-share': shareImage(); break;
+    case 'wa-img-dl': if(waImg) saveFile(waImg.file.name,waImg.file,'image/jpeg'); break;
     case 'reports': openReports(); break;
     case 'rpt-cur': S.rpt.cur=el.dataset.v; render(); break;
     case 'rpt-sel': S.rpt.sel=Number(el.dataset.k); render(); break;

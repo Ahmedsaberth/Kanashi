@@ -1,5 +1,5 @@
 // غيّر رقم النسخة ده كل ما تعدّل index.html عشان الموبايل ياخد التحديث
-const CACHE = 'daftar-v8';
+const CACHE = 'daftar-v9';
 // الخطوط والمكتبات في كاش منفصل ثابت، عشان التحديث مايمسحهاش وتتحمّل من جديد
 const LIBS = 'daftar-libs';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
