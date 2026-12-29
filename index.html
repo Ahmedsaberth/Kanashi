@@ -209,9 +209,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .bal .lbl{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;color:var(--muted)}
 .bal .v{font-size:34px;font-weight:700;margin-top:8px;line-height:1.15}
 .bal .say{font-size:14px;margin-top:6px;font-weight:600}
-.bal .mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.bal .mini div{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:9px 12px;font-size:12px;color:var(--muted);min-width:0}
-.bal .mini b{display:block;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.bal .mini{margin:14px 0 0}
+.mini div{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:9px 12px;font-size:12px;color:var(--muted);min-width:0}
+.mini b{display:block;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .archbar{display:flex;align-items:center;gap:10px;margin:0 16px 12px;padding:10px 12px;border-radius:16px;font-size:13.5px}
 .archbar span{flex:1}
 .archbar button{color:var(--amber);font-weight:700;padding:6px 8px}
@@ -807,8 +808,8 @@ function timeOf(ts){const x=hm(ts);return `الساعة <span class="num">${x.t}
 function renderCustomer(){
   const c=getC(S.cid); if(!c){S.view='home';return renderHome()}
   const k=ccode(c);
-  const list=customerTxs(c.id); let run=0, tg=0, tt=0; const runMap={};
-  for(const t of list){run+=t.type==='give'?t.amount:-t.amount; runMap[t.id]=run; if(t.type==='give') tg+=t.amount; else tt+=t.amount}
+  const list=customerTxs(c.id); let run=0; const runMap={};
+  for(const t of list){run+=t.type==='give'?t.amount:-t.amount; runMap[t.id]=run}
   const shown=list.slice().reverse().slice(0,S.txLimit);
   const cls=balCls(run);
   const say=run>0?'العميل عليه المبلغ ده، يعني مستحق ليك':run<0?'العميل ليه المبلغ ده عندك، يعني مستحق عليك':'الحساب خالص، مفيش فلوس على حد';
@@ -837,7 +838,6 @@ function renderCustomer(){
         <div class="lbl"><span>الرصيد الحالي</span>${balPill(run)}</div>
         <div class="v ${cls}">${money(run,k)}</div>
         <div class="say ${cls}">${say}</div>
-        <div class="mini"><div>إجمالي أعطيت<b class="red">${money(tg,k)}</b></div><div>إجمالي أخذت<b class="green">${money(tt,k)}</b></div></div>
       </div>
       ${c.archived?`<div class="archbar glass t-amber"><span class="tile c-amber" style="width:32px;height:32px;border-radius:10px">${IC.archive}</span><span>العميل ده في الأرشيف ومش ظاهر في القايمة</span><button data-act="unarchive">إرجاع</button></div>`:''}
       <div class="quick three">
@@ -1354,8 +1354,10 @@ function saveCustomer(id){
 }
 function custInfo(){
   const c=getC(S.cid); if(!c) return;
-  const n=S.txs.filter(t=>t.customerId===c.id).length, x=curOf(ccode(c));
+  const list=customerTxs(c.id), n=list.length, k=ccode(c), x=curOf(k); let tg=0, tt=0;
+  for(const t of list) t.type==='give'?tg+=t.amount:tt+=t.amount;
   openSheet(`<h3>${esc(c.name)}</h3>
+    <div class="mini"><div>إجمالي أعطيت<b class="red">${money(tg,k)}</b></div><div>إجمالي أخذت<b class="green">${money(tt,k)}</b></div></div>
     <div class="kv"><span class="k">الموبايل</span><span class="num">${c.phone?esc(c.phone):'—'}</span></div>
     <div class="kv"><span class="k">العملة</span><span>${x.name} (${x.short})</span></div>
     <div class="kv"><span class="k">عدد المعاملات</span><span class="num">${n}</span></div>
