@@ -958,11 +958,11 @@ function applyKey(key,e){
   if(e.length>40) return;
   k.expr=e; syncAutoNote(key); updateCalc();
 }
-// أول رقم قبل علامة الضرب بيتكتب في الملاحظة تلقائي (من غير ما يمسح ملاحظة كتبتها بإيدك)
+// أول رقم قبل علامة الضرب بيتكتب في الملاحظة تلقائي وجنبه كلمة «الف» (من غير ما يمسح ملاحظة كتبتها بإيدك)
 function syncAutoNote(key){
   const k=S.calc, inp=$('#cnote'); if(!k) return;
   const i=k.expr.indexOf('×');
-  const val=i>0?k.expr.slice(0,i).split(/[+−÷]/).pop().replace(/%$/,'').replace(/\.$/,''):'';
+  const num=i>0?k.expr.slice(0,i).split(/[+−÷]/).pop().replace(/%$/,'').replace(/\.$/,''):'', val=num?num+' الف':'';
   const free=k.note.trim()===''||k.note===k.autoNote;
   if(val){
     if(free){k.note=val; k.autoNote=val; if(inp) inp.value=val}
