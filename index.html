@@ -180,6 +180,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .ramt .v{font-size:16.5px;font-weight:700}
 .ramt .l{font-size:12px;color:var(--muted)}
 .badge{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--amber-soft);color:var(--amber);margin-inline-start:6px;vertical-align:middle;font-weight:600}
+/* قايمة العملاء: النصوص والأرقام أكبر 15% */
+#list .rname{font-size:18.4px} #list .rsub{font-size:14.4px} #list .ramt .v{font-size:19px} #list .av{font-size:21.9px}
+#list .badge{font-size:12.6px} #list .ramt .pill{font-size:13.8px}
 .empty{text-align:center;color:var(--muted);padding:40px 24px;font-size:15px;line-height:1.8}
 #list .empty{padding-top:8px}
 .empty .tile{margin:0 auto 12px;width:56px;height:56px;border-radius:18px}
@@ -1757,15 +1760,16 @@ function waReminder(){
 
 /* ================= صورة الحساب للواتساب ================= */
 // مرسومة مباشرة على canvas بألوان الوضع الليلي (من غير مكتبات)، فبتطلع بسرعة ومن غير نت.
-const IMG_TX=10;
+const IMG_TX=8;
 function accountCanvas(c){
   const P={bg:'#0b1320',card:'#17212f',line:'rgba(255,255,255,.10)',box:'rgba(255,255,255,.065)',text:'#e6eef8',muted:'#8ba2bf',red:'#ff8080',green:'#6cc873',redS:'rgba(255,128,128,.14)',greenS:'rgba(108,200,115,.15)',zeroS:'rgba(74,162,255,.10)'};
-  const k=ccode(c), cur=curOf(k).label, list=customerTxs(c.id), runs=[]; let run=0, tg=0, tt=0;
-  for(const t of list){const g=t.type==='give'; run+=g?t.amount:-t.amount; if(g) tg+=t.amount; else tt+=t.amount; runs.push(run)}
+  const k=ccode(c), cur=curOf(k).label, list=customerTxs(c.id), runs=[]; let run=0;
+  for(const t of list){const g=t.type==='give'; run+=g?t.amount:-t.amount; runs.push(run)}
   const from=Math.max(0,list.length-IMG_TX), rows=list.slice(from).map((t,i)=>({t,r:runs[from+i]})).reverse();
-  const W=540, M=20, R=W-M, rowH=x=>x.t.note?96:76, GAP=8, Q=2;
-  const H=84+226+48+(rows.length?rows.reduce((h,x)=>h+rowH(x)+GAP,0):60)+42;
-  const cv=document.createElement('canvas'); cv.width=W*Q; cv.height=H*Q;
+  // عرض التصميم 470 على صورة 1080 بكسل: كل النصوص والأرقام أكبر 15% بنفس الشكل
+  const W=470, M=20, R=W-M, rowH=x=>x.t.note?96:76, GAP=8, Q=1080/W, CARD=134;
+  const H=84+CARD+16+48+(rows.length?rows.reduce((h,x)=>h+rowH(x)+GAP,0):60)+42;
+  const cv=document.createElement('canvas'); cv.width=1080; cv.height=Math.round(H*Q);
   const x=cv.getContext('2d'); x.scale(Q,Q); x.direction='rtl'; x.textBaseline='alphabetic';
   const fam=getComputedStyle(document.body).fontFamily, col=b=>b>0?P.red:b<0?P.green:P.muted;
   const font=(z,w)=>{x.font=`${w} ${z}px ${fam}`};
@@ -1787,22 +1791,20 @@ function accountCanvas(c){
   x.fillStyle=P.bg; x.fillRect(0,0,W,H); glow(W*.9,0,300,'rgba(42,140,240,.20)'); glow(0,H*.45,260,'rgba(20,165,148,.10)');
   // الهيدر: اسم العميل، واسم الدفتر والتاريخ
   const now=Date.now(), nt=hm(now);
-  text(cleanName(c.name)||c.name,R,42,23,700,P.text,'right',310);
+  text(cleanName(c.name)||c.name,R,42,23,700,P.text,'right',255);
   text('كشف حساب',R,65,13.5,500,P.muted);
-  text(settings.shop,M,42,15,700,P.text,'left',170);
+  text(settings.shop,M,42,15,700,P.text,'left',150);
   text(`${dmy(now)}  ${nt.t} ${nt.ap}`,M,65,13,500,P.muted,'left');
   // كارت الرصيد
-  let y=84; box(M,y,W-2*M,210,20,P.card); const g=x.createLinearGradient(M,y,W-M,y+210); g.addColorStop(0,run>0?P.redS:run<0?P.greenS:P.zeroS); g.addColorStop(.75,'rgba(11,19,32,0)');
-  box(M,y,W-2*M,210,20,g,run>0?'rgba(255,128,128,.30)':run<0?'rgba(108,200,115,.30)':P.line);
+  let y=84; box(M,y,W-2*M,CARD,20,P.card); const g=x.createLinearGradient(M,y,W-M,y+CARD); g.addColorStop(0,run>0?P.redS:run<0?P.greenS:P.zeroS); g.addColorStop(.75,'rgba(11,19,32,0)');
+  box(M,y,W-2*M,CARD,20,g,run>0?'rgba(255,128,128,.30)':run<0?'rgba(108,200,115,.30)':P.line);
   text('الرصيد الحالي',R-20,y+34,15,600,P.muted);
   const pill=run>0?'عليه':run<0?'له':'خالص'; font(13.5,700); const pw=x.measureText(pill).width+24;
   box(M+20,y+15,pw,27,10,run>0?P.redS:run<0?P.greenS:P.zeroS); text(pill,M+20+pw/2,y+33.5,13.5,700,col(run),'center');
   amount(run,R-20,y+84,38,col(run),'right',W-2*M-40);
   text(run>0?'المبلغ ده مستحق على العميل':run<0?'المبلغ ده مستحق للعميل':'الحساب خالص',R-20,y+111,14.5,600,col(run));
-  const bw=(W-2*M-40-10)/2, mini=(X,l,v,color)=>{box(X,y+130,bw,62,14,P.box,P.line); text(l,X+bw-14,y+153,13,500,P.muted); amount(v,X+bw-14,y+179,17,color,'right',bw-28)};
-  mini(R-20-bw,'إجمالي أعطيت',tg,P.red); mini(M+20,'إجمالي أخذت',tt,P.green);
   // المعاملات
-  y=84+226+26; const tw=text(list.length>IMG_TX?`آخر ${IMG_TX} معاملات`:'سجل المعاملات',R-4,y,17,700,P.text);
+  y=84+CARD+16+26; const tw=text(list.length>IMG_TX?`آخر ${IMG_TX} معاملات`:'سجل المعاملات',R-4,y,17,700,P.text);
   text(list.length>IMG_TX?`(من ${list.length})`:`(${list.length})`,R-4-tw-7,y,14,500,P.muted);
   y+=22;
   if(!rows.length) text('مفيش معاملات لسه',W/2,y+28,15,500,P.muted,'center');
@@ -1814,8 +1816,8 @@ function accountCanvas(c){
     text(give?'أعطيت':'أخذت',R-70,y+32,16.5,700,color);
     text(`${dmy(t.date)} · ${tm.t} ${tm.ap}`,R-70,y+56,13,500,P.muted);
     if(t.note) text(t.note.replace(/\s+/g,' '),R-70,y+81,13.5,500,P.text,'right',W-2*M-90);
-    amount(t.amount,M+16,y+32,18,color,'left',210);
-    const rw=amount(o.r,M+16,y+56,12.5,col(o.r),'left',150); text('الرصيد بعدها',M+16+rw+6,y+56,12,500,P.muted,'left');
+    amount(t.amount,M+16,y+32,18,color,'left',200);
+    const rw=amount(o.r,M+16,y+56,12.5,col(o.r),'left',125); text('الرصيد بعدها',M+16+rw+6,y+56,12,500,P.muted,'left');
     y+=h+GAP;
   }
   text(`${settings.shop} · الأرصدة حتى ${dmy(now)}`,W/2,H-18,12.5,500,P.muted,'center');
