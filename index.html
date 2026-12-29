@@ -2192,6 +2192,24 @@ document.addEventListener('click',e=>{
   }
 });
 
+/* ================= لمسة الحذف من أول مرة ================= */
+// المتصفح بيضيّع اللمسة لو الزرار لسه بيتحرك أو الصباع اتهز، فزراير الحذف والسحب بنستقبل لمستها بنفسنا
+let tapB=null;
+const tapHit=e=>!!tapB&&Math.hypot(e.clientX-tapB.x,e.clientY-tapB.y)<22&&performance.now()-tapB.t<700;
+addEventListener('pointerdown',e=>{
+  tapB=null; if(e.pointerType!=='touch'||!e.isPrimary) return;
+  let b=e.target.closest?.('.swact button,.sheet.pop .btn,.opt[data-act="del-tx"],.opt[data-act="cash-del"],.opt[data-act="del-customer"]');
+  // الزرار لسه بيظهر من تحت المعاملة
+  if(!b&&swOpen&&swOpen.contains(e.target)) b=[...swOpen.querySelectorAll('.swact button')].find(x=>{const q=x.getBoundingClientRect(); return e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom});
+  if(b&&!b.disabled) tapB={b,x:e.clientX,y:e.clientY,t:performance.now()};
+},true);
+addEventListener('pointercancel',()=>{tapB=null},true);
+document.addEventListener('touchend',e=>{
+  const d=tapB, t=e.changedTouches[0]; if(!d||!t||!e.cancelable){tapB=null;return}
+  const ok=tapHit(t)&&d.b.isConnected; tapB=null;
+  if(ok){e.preventDefault(); d.b.click()} // preventDefault بيمنع ضغطة المتصفح التانية
+},{passive:false});
+
 /* ================= Swipe (سحب المعاملة) ================= */
 // الزراير بتتعمل وقت السحب بس، فالقايمة بتفضل خفيفة. السحب لفوق وتحت بيفضل سكرول عادي.
 const SW_W=144; let swOpen=null, swDrag=null, swEat=false;
@@ -2229,7 +2247,7 @@ document.addEventListener('pointermove',e=>{
 });
 function swEnd(e){
   const d=swDrag; if(!d||e.pointerId!==d.id) return; swDrag=null;
-  if(!d.on){if(d.open&&e.type==='pointerup'){swEat=true; swClose()} return}
+  if(!d.on){if(d.open&&e.type==='pointerup'&&!tapHit(e)){swEat=true; swClose()} return}
   swEat=true; setTimeout(()=>{swEat=false},350);
   // بيكمّل بنفس سرعة الصباع، وبيقرر يفتح ولا يقفل حسب المكان اللي كان رايحله
   const v=d.tr.v(e.timeStamp), end=d.cur+v*.099, side=Math.sign(d.cur)||1;
@@ -2335,7 +2353,7 @@ document.addEventListener('pointermove',e=>{
 function shUp(e){
   const d=shDrag; if(!d||e.pointerId!==d.id) return; shDrag=null; if(!d.on||sheet!==d.s) return;
   const {sp,sh}=d.s, v=d.tr.v(e.timeStamp), h=sh.offsetHeight;
-  if(e.type==='pointerup'&&sp.x>0&&sp.x+v*.099>h*.45){sp.go(h+12,{v,d:1,r:.3}); closeSheet()}
+  if(e.type==='pointerup'&&!tapHit(e)&&sp.x>0&&sp.x+v*.099>h*.45){sp.go(h+12,{v,d:1,r:.3}); closeSheet()}
   else sp.go(0,{v,d:.78,r:.36});
 }
 document.addEventListener('pointerup',shUp); document.addEventListener('pointercancel',shUp);
