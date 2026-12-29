@@ -108,7 +108,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 /* ===== Glass base ===== */
 .card,.glass{background:linear-gradient(150deg,var(--glass2),var(--glass));border:1px solid var(--glass-line);border-radius:20px;box-shadow:var(--shadow),var(--hi)}
 .card{margin:0 16px 12px}
-.blur{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
 .t-red{background:linear-gradient(150deg,var(--red-soft),var(--glass) 75%);border-color:rgba(239,111,111,.28)}
 .t-green{background:linear-gradient(150deg,var(--green-soft),var(--glass) 75%);border-color:rgba(98,184,103,.30)}
 .t-blue{background:linear-gradient(150deg,var(--blue-soft),var(--glass) 75%);border-color:rgba(42,140,240,.26)}
@@ -180,6 +179,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .ramt .l{font-size:12px;color:var(--muted)}
 .badge{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--amber-soft);color:var(--amber);margin-inline-start:6px;vertical-align:middle;font-weight:600}
 .empty{text-align:center;color:var(--muted);padding:40px 24px;font-size:15px;line-height:1.8}
+#list .empty{padding-top:8px}
 .empty .tile{margin:0 auto 12px;width:56px;height:56px;border-radius:18px}
 .empty .tile .ic{width:28px;height:28px}
 .fab{position:absolute;left:16px;bottom:88px;height:54px;padding:0 22px;border-radius:18px;background:linear-gradient(140deg,#4aa8ff,#2a8cf0 60%,#1f6fd1);color:#fff;display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;box-shadow:0 10px 24px rgba(42,140,240,.38);z-index:5}
@@ -212,6 +212,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .txlist{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
 .txday{font-size:12.5px;font-weight:700;color:var(--muted);padding:8px 6px 0}
 .tx{display:flex;align-items:center;gap:12px;padding:11px 12px;width:100%;text-align:right;border-radius:18px}
+/* سحب المعاملة يمين أو شمال: تعديل / مسح */
+.sw{position:relative}
+.sw .tx{touch-action:pan-y;transition:transform .2s cubic-bezier(.2,.8,.2,1);position:relative}
+.sw.drag .tx{transition:none}
+.swact{position:absolute;top:0;bottom:0;width:136px;display:flex;gap:8px;transition:opacity .15s}
+.swact.r{right:0} .swact.l{left:0}
+.swact button{flex:1;border-radius:16px;color:#fff;font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.swact .e{background:linear-gradient(140deg,#4aa8ff,#1f6fd1)} .swact .d{background:linear-gradient(140deg,#f48383,#d64545)}
 .txic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
 .txic .ic{width:22px;height:22px;stroke-width:2.2}
 .txmid{flex:1;min-width:0}
@@ -242,16 +250,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .field input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--text);outline:none;min-width:0;height:46px}
 .field input::placeholder{color:var(--muted)}
 .memchip{align-self:flex-start;font-size:13px;color:var(--violet);background:var(--violet-soft);padding:6px 12px;border-radius:10px;font-weight:600}
-.save{display:block;margin:8px 16px 10px;height:54px;border-radius:16px;font-size:18px;font-weight:700;width:calc(100% - 32px);flex:none;transition:opacity .15s;color:#fff}
+.save{display:block;margin:11px 16px 13px;height:73px;border-radius:20px;font-size:22px;font-weight:700;width:calc(100% - 32px);flex:none;transition:opacity .15s;color:#fff}
 .save.take{background:linear-gradient(140deg,#5cc266,#2e9e3c)}
 .save.give{background:linear-gradient(140deg,#f48383,#e05252)}
 .save:disabled{opacity:.4;cursor:default}
-.pad{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 12px;flex:none}
-.key{height:52px;border-radius:14px;border:1px solid var(--glass-line);background:linear-gradient(160deg,var(--glass2),var(--glass));box-shadow:0 2px 6px rgba(31,60,110,.06),var(--hi);font-size:24px;font-weight:500;color:var(--text);display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.pad{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,minmax(52px,70px));gap:11px 8px;padding:0 16px 16px;height:410px;min-height:320px;flex:0 1000 auto}
+/* اللوحة أكبر 35%، وعلى الشاشات القصيرة بتصغر على قد المساحة بدل ما تغطي الخانات */
+.calc .scroll{flex:1 1 auto}
+.key{height:100%;min-height:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:16px;border:1px solid var(--glass-line);background:linear-gradient(160deg,var(--glass2),var(--glass));box-shadow:0 2px 6px rgba(31,60,110,.06),var(--hi);font-size:32px;font-weight:500;color:var(--text);display:grid;place-items:center;user-select:none;-webkit-user-select:none}
 .key.op{background:var(--blue-soft);color:var(--blue);border-color:transparent}
-.key.fn{background:var(--soft);color:var(--blue);font-size:19px;font-weight:600;border-color:transparent}
-.key .ic{width:28px;height:28px}
-.key:active{transform:scale(.95)}
+.key.fn{background:var(--soft);color:var(--blue);font-size:25px;font-weight:600;border-color:transparent}
+.key .ic{width:36px;height:36px}
+.key.hit{border-color:#a5262b;box-shadow:inset 0 0 0 4px #a5262b}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
 /* ===== More ===== */
@@ -441,6 +451,7 @@ minusC:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path
 plusC:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>',
 done:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 13l2-8h12l2 8v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h4.5l1 2h5l1-2H20"/><path d="M9.5 8.5l2 2 3.5-3.5"/></svg>',
 info:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>',
+cloud:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.9a4.8 4.8 0 0 1-.8 9.6z"/><path d="M12 15.5v-5M9.8 12.4L12 10.2l2.2 2.2"/></svg>',
 shield:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>',
 palette:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 2-2 0-1.6-1.6-1.8-1.6-3.2 0-1 .8-1.8 1.8-1.8h2.3c2.2 0 3.5-1.6 3.5-3.6 0-3.6-3.6-6.4-8-6.4z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.6" r="1"/><circle cx="15" cy="7.8" r="1"/></svg>',
 coins:'<svg class="ic" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><path d="M9.5 16.5c.6 1.2 2.8 2 5.5 2 3 0 5.5-1.1 5.5-2.5v-4c0-1.3-2.1-2.3-4.9-2.5"/></svg>',
@@ -504,29 +515,34 @@ function getAll(store){
 function storageFail(){toast('تعذّر الحفظ على الجهاز، التعديل ده مؤقت')}
 async function dbPut(store,items){
   if(!DB) return; items=[].concat(items); if(!items.length) return;
-  try{const t=DB.transaction(store,'readwrite');const s=t.objectStore(store);items.forEach(o=>s.put(o));await done(t)}catch(e){storageFail()}
+  try{const t=DB.transaction(store,'readwrite');const s=t.objectStore(store);items.forEach(o=>s.put(o));await done(t);cloudChanged()}catch(e){storageFail()}
 }
 async function dbDel(store,ids){
   if(!DB) return; ids=[].concat(ids); if(!ids.length) return;
-  try{const t=DB.transaction(store,'readwrite');const s=t.objectStore(store);ids.forEach(i=>s.delete(i));await done(t)}catch(e){storageFail()}
+  try{const t=DB.transaction(store,'readwrite');const s=t.objectStore(store);ids.forEach(i=>s.delete(i));await done(t);cloudChanged()}catch(e){storageFail()}
 }
 async function dbReplaceAll(cs,ts,cash,periods){
   if(!DB) return;
   try{
     const t=DB.transaction(['customers','txs','cash','periods'],'readwrite');
     [['customers',cs],['txs',ts],['cash',cash],['periods',periods]].forEach(([n,arr])=>{const st=t.objectStore(n); st.clear(); arr.forEach(o=>st.put(o))});
-    await done(t);
+    await done(t);cloudChanged();
   }catch(e){storageFail()}
 }
 
 /* ================= Helpers ================= */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'');
+// الأرقام العربية ٠-٩ بتتحوّل لـ 0-9 (للبحث والاتصال والواتساب)
+const latin=s=>String(s||'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0);
+const norm=s=>latin(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'');
 const pad2=n=>String(n).padStart(2,'0');
 const getC=id=>S.customers.find(c=>c.id===id);
 const getT=id=>S.txs.find(t=>t.id===id);
-function fmt(p,code){return (Math.abs(p)/UNIT).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:curOf(code).dec,useGrouping:false})}
+// منسّق أرقام واحد لكل عملة بدل ما يتعمل من جديد مع كل رقم (نفس الشكل، أسرع بكتير)
+const numFmt={};
+function fmt(p,code){const d=curOf(code).dec; return (numFmt[d]||(numFmt[d]=new Intl.NumberFormat('en-US',{minimumFractionDigits:1,maximumFractionDigits:d,useGrouping:false}))).format(Math.abs(p)/UNIT)}
+const arSort=new Intl.Collator('ar');
 function fixed(p,code){return (Math.abs(p)/UNIT).toFixed(curOf(code).dec)}
 // signed=true: يكتب علامة − للرصيد السالب (دفتر المصاريف). أرصدة العملاء بتتعرض موجبة ومعاها «عليه/له».
 function money(p,code,signed){return `<span class="num">${signed&&p<0?'-':''}${fmt(p,code)}</span><span class="cur">${curOf(code).label}</span>`}
@@ -564,12 +580,12 @@ function stats(){
 function customerTxs(cid){return S.txs.filter(t=>t.customerId===cid).sort((a,b)=>a.date-b.date||a.createdAt-b.createdAt)}
 const cleanName=n=>String(n||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim();
 function waPhone(phone,code){
-  let d=String(phone||'').trim(); const plus=d.startsWith('+'); d=d.replace(/\D/g,'');
+  let d=latin(phone).trim(); const plus=d.startsWith('+'); d=d.replace(/\D/g,'');
   if(!d) return '';
   if(plus) return d;
   if(d.startsWith('00')) return d.slice(2);
   if(/^01\d{9}$/.test(d)) return '2'+d;
-  if(/^\d{8}$/.test(d)&&code==='KWD') return '965'+d;
+  if(/^\d{8}$/.test(d)&&(code==='KWD'||/^[4569]/.test(d))) return '965'+d; // موبايل كويتي حتى لو عملة العميل جنيه
   return d;
 }
 function waLink(c,text){return `https://wa.me/${waPhone(c&&c.phone,ccode(c))}?text=${encodeURIComponent(text)}`}
@@ -601,7 +617,7 @@ async function saveFile(name,data,mime){
   }catch(e){toast('التنزيل مش متاح هنا');return false}
 }
 function loadScript(src){
-  return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.append(s)});
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.append(s)});
 }
 async function loadPdfLibs(){
   if(!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
@@ -648,7 +664,7 @@ function render(){
 /* ================= Home ================= */
 function nav(a){
   const b=(v,ic,l)=>`<button class="${a===v?'on':''}" data-act="nav" data-v="${v}"${a===v?' aria-current="page"':''}>${ic}<span>${l}</span></button>`;
-  return `<nav class="nav glass blur">${b('home',IC.book,'دفتر الديون')}${b('cash',IC.wallet,'دفتر المصاريف')}${b('more',IC.grid,'الإعدادات')}</nav>`;
+  return `<nav class="nav glass">${b('home',IC.book,'دفتر الديون')}${b('cash',IC.wallet,'دفتر المصاريف')}${b('more',IC.grid,'الإعدادات')}</nav>`;
 }
 function topbar(icon,sub){
   return `<div class="topbar">
@@ -680,6 +696,8 @@ function backupBanner(){
   if(!S.txs.length&&!S.cash.length) return '';
   const now=Date.now();
   if(settings.backupSnooze>now) return '';
+  if(cloud.token&&cloud.ask) return `<div class="banner glass t-amber"><span class="tile c-amber">${IC.cloud}</span><span class="bt">فيه نسخة سحابية محتاجة قرارك</span><button class="go" data-act="cloud-restore">راجعها</button><button class="x" data-act="snooze" aria-label="إخفاء">${IC.x}</button></div>`;
+  if(cloud.token&&cloud.last&&now-cloud.last<7*DAY) return '';
   if(settings.lastBackup&&now-settings.lastBackup<7*DAY) return '';
   const msg=settings.lastBackup?`آخر نسخة احتياطية ${relDay(settings.lastBackup)}`:'لسه ماعملتش نسخة احتياطية لبياناتك';
   return `<div class="banner glass t-amber"><span class="tile c-amber">${IC.shield}</span><span class="bt">${msg}</span><button class="go" data-act="backup">احفظ نسخة</button><button class="x" data-act="snooze" aria-label="إخفاء">${IC.x}</button></div>`;
@@ -714,8 +732,8 @@ function renderList(st=stats()){
   const el=$('#list'); if(!el) return;
   if(!S.customers.length){el.innerHTML=emptyBox(IC.userPlus,'c-blue','الدفتر فاضي.<br>دوس «عميل جديد» تحت عشان تضيف أول عميل.');return}
   const q=norm(S.q.trim());
-  let list=S.customers.filter(c=>(S.showArch||!c.archived)&&(S.curF==='all'||ccode(c)===S.curF)&&(!q||norm(c.name).includes(q)||(c.phone||'').includes(q)));
-  const by={recent:(a,b)=>st[b.id].last-st[a.id].last, balance:(a,b)=>Math.abs(st[b.id].bal)-Math.abs(st[a.id].bal), name:(a,b)=>a.name.localeCompare(b.name,'ar')};
+  let list=S.customers.filter(c=>(S.showArch||!c.archived)&&(S.curF==='all'||ccode(c)===S.curF)&&(!q||norm(c.name).includes(q)||latin(c.phone).includes(q)));
+  const by={recent:(a,b)=>st[b.id].last-st[a.id].last, balance:(a,b)=>Math.abs(st[b.id].bal)-Math.abs(st[a.id].bal), name:(a,b)=>arSort.compare(a.name,b.name)};
   list.sort(by[S.sort]);
   if(!list.length){el.innerHTML=emptyBox(IC.search,'c-amber',q?`مفيش عميل باسم «${esc(S.q.trim())}»`:'مفيش عملاء بالفلتر ده.<br>غيّر الفلتر من زرار الترتيب.');return}
   el.innerHTML=list.map(c=>{
@@ -747,7 +765,7 @@ function renderCustomer(){
   const rows=shown.map(t=>{
     const r=runMap[t.id], g=t.type==='give', day=dayHead(t.date);
     const sep=day!==lastDay?`<div class="txday">${day}</div>`:''; lastDay=day;
-    return sep+`<button class="tx glass" data-act="tx" data-id="${t.id}">
+    return sep+`<div class="sw" data-e="edit-tx" data-d="del-tx" data-id="${t.id}"><button class="tx glass" data-act="tx" data-id="${t.id}">
       <div class="txic ${g?'c-red':'c-green'}">${g?IC.up:IC.down}</div>
       <div class="txmid">
         <div class="txt ${g?'red':'green'}">${g?'أعطيت':'أخذت'}</div>
@@ -755,7 +773,7 @@ function renderCustomer(){
         ${t.note?`<div class="txn">${esc(t.note)}</div>`:''}
       </div>
       <div class="ramt"><div class="v ${g?'red':'green'}">${money(t.amount,k)}</div><div class="run">الرصيد بعدها <span class="${balCls(r)}">${money(r,k)}</span></div></div>
-    </button>`;
+    </button></div>`;
   }).join('');
   app.innerHTML=`<div class="screen">
     <div class="head">
@@ -782,7 +800,7 @@ function renderCustomer(){
         ${list.length>S.txLimit?`<button class="more-btn" data-act="more-tx">عرض المزيد (${list.length-S.txLimit})</button>`:''}
       </div>
     </div>
-    <div class="actions glass blur">
+    <div class="actions glass">
       <button class="btn-take" data-act="new-tx" data-t="take">أخذت<small>استلمت منه فلوس</small></button>
       <button class="btn-give" data-act="new-tx" data-t="give">أعطيت<small>إديته فلوس أو بضاعة</small></button>
     </div>
@@ -835,7 +853,7 @@ function renderCalc(){
   const k=S.calc, cash=!!(k&&k.book==='cash'), c=cash?null:getC(S.cid);
   if(!k||(!cash&&!c)){S.view=cash||!S.cid?'cash':'customer';return render()}
   const types=calcTypes(cash);
-  app.innerHTML=`<div class="screen">
+  app.innerHTML=`<div class="screen calc">
     <div class="head">
       <button class="back glass" data-act="back" aria-label="رجوع">${IC.chevR}</button>
       <div class="htitle"><div class="t">${cash?'دفتر المصاريف':esc(c.name)}</div><div class="s">${k.editId?'تعديل معاملة':'معاملة جديدة'}</div></div>
@@ -980,11 +998,11 @@ function cashDate(ts){
   const day=n===0?'اليوم':n===1?'أمس':`<span class="num">${d.getDate()}</span> ${MONTHS[d.getMonth()]} <span class="num">${d.getFullYear()}</span>`;
   return `${day} ساعة <span class="num">${x.t}</span> ${x.ap}`;
 }
-function cashRows(list,code){
+function cashRows(list,code,limit){
   const sorted=cashSorted(list); let run=0; const rm={};
   for(const t of sorted){run+=t.type==='in'?t.amount:-t.amount; rm[t.id]=run}
-  return sorted.reverse().map(t=>{const r=rm[t.id], o=t.type==='out';
-    return `<button class="tx glass" data-act="cash-tx" data-id="${t.id}">
+  return sorted.reverse().slice(0,limit).map(t=>{const r=rm[t.id], o=t.type==='out';
+    return `<div class="${t.period?'':'sw'}" data-e="cash-edit" data-d="cash-del" data-id="${t.id}"><button class="tx glass" data-act="cash-tx" data-id="${t.id}">
       <div class="txic ${t.carry?'c-amber':o?'c-red':'c-green'}">${t.carry?IC.archive:o?IC.minusC:IC.plusC}</div>
       <div class="txmid">
         <div class="txt ${o?'red':'green'}">${t.carry?'رصيد مُرحّل':o?'مصروف':'دخل'}</div>
@@ -992,7 +1010,7 @@ function cashRows(list,code){
         ${t.note&&!t.carry?`<div class="txn">${esc(t.note)}</div>`:''}
       </div>
       <div class="ramt"><div class="v ${o?'red':'green'}">${money(t.amount,code)}</div><div class="run">الرصيد بعدها <span class="${cashCls(r)}">${money(r,code,true)}</span></div></div>
-    </button>`});
+    </button></div>`});
 }
 function cashBalCard(s,code,buttons,title='رصيد الفترة الحالية'){
   const cl=cashCls(s.bal);
@@ -1005,7 +1023,7 @@ function cashBalCard(s,code,buttons,title='رصيد الفترة الحالية'
   </div>`;
 }
 function renderCash(){
-  const code=cashCur(), cur=S.cash.filter(t=>!t.period), rows=cashRows(cur,code);
+  const code=cashCur(), cur=S.cash.filter(t=>!t.period), rows=cashRows(cur,code,S.txLimit);
   app.innerHTML=`<div class="screen">
     <div class="scroll">
       ${topbar(IC.wallet,'دفتر المصاريف')}
@@ -1017,8 +1035,8 @@ function renderCash(){
       </div>
       <div class="sec-title"><span>معاملات الفترة الحالية <span class="cnt">(${cur.length})</span></span></div>
       <div class="txlist" style="padding-bottom:20px">
-        ${rows.length?rows.slice(0,S.txLimit).join(''):emptyBox(IC.wallet,'c-blue','مفيش معاملات في الفترة الحالية.<br>سجّل أول دخل أو مصروف من الزراير اللي فوق.')}
-        ${rows.length>S.txLimit?`<button class="more-btn" data-act="more-tx">عرض المزيد (${rows.length-S.txLimit})</button>`:''}
+        ${rows.length?rows.join(''):emptyBox(IC.wallet,'c-blue','مفيش معاملات في الفترة الحالية.<br>سجّل أول دخل أو مصروف من الزراير اللي فوق.')}
+        ${cur.length>S.txLimit?`<button class="more-btn" data-act="more-tx">عرض المزيد (${cur.length-S.txLimit})</button>`:''}
       </div>
     </div>
     ${nav('cash')}
@@ -1063,8 +1081,8 @@ function cashCloseSheet(){
   const draw=()=>`<h3>إقفال الفترة الحالية؟</h3>
     <div class="preview">من <span class="num">${dmy(sorted[0].date)}</span> إلى <span class="num">${dmy(sorted[sorted.length-1].date)}</span> · ${cur.length} معاملة<br>
       الدخل <span class="green">${money(s.inn,code)}</span> · المصروف <span class="red">${money(s.out,code)}</span><br>
-      الرصيد <span class="${s.bal<0?'red':'green'}">${money(s.bal,code)}</span></div>
-    ${s.bal?`<button class="opt" data-act="cash-carry"><span class="ot">ترحيل الرصيد للفترة الجديدة<span class="sub">الفترة الجديدة هتبدأ برصيد <span class="num">${fmt(s.bal,code)}</span> ${curOf(code).label}</span></span>${S.closeCarry?`<span class="chk">${IC.check}</span>`:''}</button>`:''}
+      الرصيد <span class="${cashCls(s.bal)}">${money(s.bal,code,true)}</span></div>
+    ${s.bal?`<button class="opt" data-act="cash-carry"><span class="ot">ترحيل الرصيد للفترة الجديدة<span class="sub">الفترة الجديدة هتبدأ برصيد <span class="num">${s.bal<0?'-':''}${fmt(s.bal,code)}</span> ${curOf(code).label}</span></span>${S.closeCarry?`<span class="chk">${IC.check}</span>`:''}</button>`:''}
     <p style="margin-top:12px">المعاملات هتتنقل لـ«الفترات السابقة» وتقدر تشوفها في أي وقت، والفترة الجديدة هتبدأ من الصفر.</p>
     <button class="btn primary" data-act="cash-close-ok">إقفال الفترة</button>
     <button class="btn soft" data-act="sheet-close">إلغاء</button>`;
@@ -1104,7 +1122,7 @@ function renderCashArchive(){
 }
 function renderCashPeriod(){
   const p=S.periods.find(x=>x.id===S.pid); if(!p){S.view='cashArchive';return renderCashArchive()}
-  const code=cashCur(), list=S.cash.filter(t=>t.period===p.id), rows=cashRows(list,code);
+  const code=cashCur(), list=S.cash.filter(t=>t.period===p.id), rows=cashRows(list,code,S.txLimit);
   app.innerHTML=`<div class="screen">
     <div class="head">
       <button class="back glass" data-act="back" aria-label="رجوع">${IC.chevR}</button>
@@ -1114,8 +1132,8 @@ function renderCashPeriod(){
       ${cashBalCard(cashSums(list),code,false,'رصيد الفترة')}
       <div class="sec-title"><span>المعاملات <span class="cnt">(${list.length})</span></span></div>
       <div class="txlist" style="padding-bottom:20px">
-        ${rows.slice(0,S.txLimit).join('')}
-        ${rows.length>S.txLimit?`<button class="more-btn" data-act="more-tx">عرض المزيد (${rows.length-S.txLimit})</button>`:''}
+        ${rows.join('')}
+        ${list.length>S.txLimit?`<button class="more-btn" data-act="more-tx">عرض المزيد (${list.length-S.txLimit})</button>`:''}
       </div>
     </div>
   </div>`;
@@ -1180,8 +1198,9 @@ function renderMore(){
           <button class="btn primary" data-act="backup">حفظ نسخة</button>
           <button class="btn soft" data-act="import">استرجاع نسخة</button>
         </div>
-        <div class="hint">البيانات متخزنة على الموبايل ده بس. احفظ نسخة كل فترة عشان لو الموبايل اتمسح أو اتغيّر.</div>
+        <div class="hint">${cloud.token?'ملف نسخة تحتفظ بيه بنفسك، غير النسخ السحابي التلقائي.':'البيانات متخزنة على الموبايل ده بس. احفظ نسخة كل فترة عشان لو الموبايل اتمسح أو اتغيّر.'}</div>
       </div>
+      <div class="card set" id="cloudCard">${cloudCard()}</div>
       <div class="card set">
         ${setHead(IC.book,'c-blue','اسم الدفتر')}
         <input class="inp" id="shop" value="${esc(settings.shop)}" maxlength="30" style="margin:0">
@@ -1219,7 +1238,7 @@ function renderMore(){
     </div>
     ${nav('more')}
   </div>`;
-  $('#shop').addEventListener('change',e=>{settings.shop=e.target.value.trim()||'دفتري';saveSettings()});
+  $('#shop').addEventListener('change',e=>{settings.shop=e.target.value.trim()||'دفتري';saveSettings();cloudChanged()});
 }
 
 /* ================= Sheets ================= */
@@ -1256,7 +1275,7 @@ function customerForm(c){
       sh.querySelector('#f-name').addEventListener('keydown',e=>{if(e.key==='Enter') sh.querySelector('[data-act=save-customer]').click()})});
 }
 function saveCustomer(id){
-  const name=$('#f-name').value.trim(), phone=$('#f-phone').value.trim();
+  const name=$('#f-name').value.trim(), phone=latin($('#f-phone').value).trim();
   if(!name){$('#f-err').textContent='اكتب اسم العميل';$('#f-name').focus();return}
   if(id){
     const c=getC(id); Object.assign(c,{name,phone,currency:formCur,updatedAt:Date.now()}); dbPut('customers',c);
@@ -1275,7 +1294,7 @@ function custInfo(){
     <div class="kv"><span class="k">العملة</span><span>${x.name} (${x.short})</span></div>
     <div class="kv"><span class="k">عدد المعاملات</span><span class="num">${n}</span></div>
     <div class="kv" style="margin-bottom:8px"><span class="k">اتضاف</span><span>${dateLabel(c.createdAt)}</span></div>
-    ${c.phone?`<a class="opt" href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${IC.phone}اتصال</a>`:''}
+    ${c.phone?`<a class="opt" href="tel:${esc(latin(c.phone).replace(/[^\d+]/g,''))}">${IC.phone}اتصال</a>`:''}
     <button class="opt" data-act="wa-remind">${IC.wa}تذكير على واتساب</button>
     <button class="opt" data-act="edit-customer">${IC.edit}تعديل البيانات</button>
     <button class="opt" data-act="${c.archived?'unarchive':'archive'}">${IC.archive}${c.archived?'إرجاع من الأرشيف':'نقل للأرشيف'}</button>
@@ -1305,8 +1324,11 @@ function filterSheet(){
 }
 
 /* ================= Backup / Import ================= */
+function backupData(){
+  return {app:'daftar',version:3,unit:UNIT,exportedAt:Date.now(),settings:{shop:settings.shop,currency:settings.currency,cashCurrency:settings.cashCurrency},customers:S.customers,txs:S.txs,cash:S.cash,periods:S.periods};
+}
 async function doBackup(){
-  const data={app:'daftar',version:3,unit:UNIT,exportedAt:Date.now(),settings:{shop:settings.shop,currency:settings.currency,cashCurrency:settings.cashCurrency},customers:S.customers,txs:S.txs,cash:S.cash,periods:S.periods};
+  const data=backupData();
   const ok=await saveFile(`daftar-backup-${ymd(Date.now())}.json`,JSON.stringify(data),'application/json');
   if(ok){settings.lastBackup=Date.now(); settings.backupSnooze=0; saveSettings(); render(); toast('اتنزّلت النسخة الاحتياطية')}
 }
@@ -1332,26 +1354,43 @@ function parseBackup(text){
     id:t.id,type:t.type,amount:amt(t.amount),note:typeof t.note==='string'?t.note.slice(0,200):'',date:Number(t.date),createdAt:Number(t.createdAt)||Number(t.date),
     period:pids.has(t.period)?t.period:null,...(t.carry?{carry:true}:{}),...(t.updatedAt?{updatedAt:Number(t.updatedAt)}:{})
   }));
-  return {customers,txs,cash,periods,exportedAt:Number(d.exportedAt)||0};
+  const ds=d.settings||{}, set={};
+  if(typeof ds.shop==='string'&&ds.shop.trim()) set.shop=ds.shop.trim().slice(0,30);
+  if(CUR[ds.currency]) set.currency=ds.currency;
+  if(CUR[ds.cashCurrency]) set.cashCurrency=ds.cashCurrency;
+  return {customers,txs,cash,periods,settings:set,exportedAt:Number(d.exportedAt)||0};
+}
+// اسم الدفتر والعملات بيرجعوا مع النسخة. بترجّع دالة للتراجع.
+function applyBackupSettings(set){
+  const old={shop:settings.shop,currency:settings.currency,cashCurrency:settings.cashCurrency};
+  Object.assign(settings,set); saveSettings();
+  return ()=>{Object.assign(settings,old); saveSettings()};
 }
 function importDiff(imp){
   const has=(arr)=>new Set(arr.map(x=>x.id));
   const hc=has(S.customers),ht=has(S.txs),hk=has(S.cash),hp=has(S.periods);
   return {c:imp.customers.filter(x=>!hc.has(x.id)),t:imp.txs.filter(x=>!ht.has(x.id)),k:imp.cash.filter(x=>!hk.has(x.id)),p:imp.periods.filter(x=>!hp.has(x.id))};
 }
-function importSheet(imp){
-  S.imp=imp; const df=importDiff(imp), any=df.c.length+df.t.length+df.k.length+df.p.length;
-  openSheet(`<h3>استيراد نسخة احتياطية</h3>
+function importSheet(imp,fromCloud){
+  imp.cloud=fromCloud||null; S.imp=imp; const df=importDiff(imp), any=df.c.length+df.t.length+df.k.length+df.p.length;
+  const ic=imp.settings.cashCurrency, clash=S.cash.length&&df.k.length&&ic&&ic!==cashCur();
+  openSheet(`<h3>${fromCloud?'النسخة السحابية':'استيراد نسخة احتياطية'}</h3>
     <div class="preview">${imp.exportedAt?`النسخة من ${dmy(imp.exportedAt)}<br>`:''}فيها <b>${imp.customers.length}</b> عميل و<b>${imp.txs.length}</b> معاملة عملاء و<b>${imp.cash.length}</b> معاملة مصاريف</div>
     <button class="opt" data-act="imp-merge" ${any?'':'disabled'}>${IC.userPlus}<span class="ot">دمج مع بياناتي<span class="sub">${any?`هيتضاف ${df.c.length} عميل و${df.t.length} معاملة عملاء و${df.k.length} معاملة مصاريف. اللي عندك مش هيتغيّر.`:'كل اللي في النسخة موجود عندك بالفعل.'}</span></span></button>
+    ${clash?`<div class="preview bad">انتبه: مصاريف النسخة بالـ${CUR[ic].name} ودفترك الحالي بالـ${CUR[cashCur()].name}. الدمج هيجمعهم من غير تحويل.</div>`:''}
     <button class="opt danger" data-act="imp-replace">${IC.archive}<span class="ot">استبدال كامل<span class="sub">هيتمسح الموجود (${S.customers.length} عميل، ${S.txs.length+S.cash.length} معاملة) ويتحط مكانه محتوى النسخة.</span></span></button>
+    ${fromCloud&&S.customers.length+S.cash.length?`<button class="opt" data-act="cloud-keep">${IC.cloud}<span class="ot">إبقاء بيانات الجهاز ده<span class="sub">بياناتك هنا (${S.customers.length} عميل، ${S.txs.length+S.cash.length} معاملة) هتترفع مكان النسخة السحابية.</span></span></button>`:''}
     <button class="btn soft" data-act="sheet-close">إلغاء</button>`);
 }
 function doMerge(){
   const imp=S.imp; if(!imp) return; const df=importDiff(imp);
+  cloudResolved(imp);
+  const blank=!S.customers.length&&!S.cash.length;
+  const undoSet=applyBackupSettings(blank?imp.settings:!S.cash.length&&df.k.length&&imp.settings.cashCurrency?{cashCurrency:imp.settings.cashCurrency}:{});
   S.customers.push(...df.c); S.txs.push(...df.t); S.cash.push(...df.k); S.periods.push(...df.p);
   dbPut('customers',df.c); dbPut('txs',df.t); dbPut('cash',df.k); dbPut('periods',df.p); S.imp=null;
   closeSheet(()=>{render(); toast(`اتضاف ${df.c.length} عميل و${df.t.length+df.k.length} معاملة`,()=>{
+    undoSet();
     const rm=(arr,add)=>{const ids=new Set(add.map(x=>x.id));return arr.filter(x=>!ids.has(x.id))};
     S.customers=rm(S.customers,df.c); S.txs=rm(S.txs,df.t); S.cash=rm(S.cash,df.k); S.periods=rm(S.periods,df.p);
     dbDel('customers',df.c.map(x=>x.id)); dbDel('txs',df.t.map(x=>x.id)); dbDel('cash',df.k.map(x=>x.id)); dbDel('periods',df.p.map(x=>x.id)); render();
@@ -1359,11 +1398,138 @@ function doMerge(){
 }
 function doReplace(){
   const imp=S.imp; if(!imp) return;
-  const old=[S.customers,S.txs,S.cash,S.periods];
+  cloudResolved(imp);
+  const old=[S.customers,S.txs,S.cash,S.periods], undoSet=applyBackupSettings(imp.settings);
   S.customers=imp.customers; S.txs=imp.txs; S.cash=imp.cash; S.periods=imp.periods; S.imp=null;
   dbReplaceAll(S.customers,S.txs,S.cash,S.periods);
-  closeSheet(()=>{S.view='home';history.replaceState({view:'home'},'');render();toast('اتستبدلت البيانات بالنسخة',()=>{[S.customers,S.txs,S.cash,S.periods]=old;dbReplaceAll(...old);render()})});
+  closeSheet(()=>{S.view='home';history.replaceState({view:'home'},'');render();toast('اتستبدلت البيانات بالنسخة',()=>{undoSet();[S.customers,S.txs,S.cash,S.periods]=old;dbReplaceAll(...old);render()})});
 }
+
+/* ================= Cloud backup (GitHub Gist سري) ================= */
+// بيرفع نسخة كاملة تلقائي بعد أي تغيير بثواني، في الخلفية ومن غير أي رسايل. الحفظ على الجهاز مش بيستنى السحابة خالص.
+// الحماية: مش بيرفع دفتر فاضي، ولو السحابة فيها نسخة من جهاز تاني بيقف ويسألك بدل ما يمسحها.
+const CLOUD_KEY='daftar-cloud', CLOUD_FILE='daftar4_cloud_backup.json', GIST_API='https://api.github.com/gists';
+let cloud={token:'',gist:'',dev:'',seen:'',last:0,dirty:false,ask:false,err:''};
+try{Object.assign(cloud,JSON.parse(localStorage.getItem(CLOUD_KEY)||'{}'))}catch(e){}
+let cloudTimer=null, cloudBusy=false, cloudVer=0;
+function saveCloud(patch){
+  Object.assign(cloud,patch);
+  try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloud))}catch(e){}
+  const el=$('#cloudCard'); if(el) el.innerHTML=cloudCard();
+}
+// تطبيق growth على نفس الموقع، فلو مربوط على الجهاز ده نقدر نستخدم نفس التوكن (بس لما المستخدم يدوس الزرار)
+function growthToken(){try{return String(JSON.parse(localStorage.getItem('binanceLedgerCloudConfig_v1')||'{}').githubToken||'').trim()}catch(e){return ''}}
+function cloudChanged(){
+  if(!cloud.token) return;
+  cloudVer++; if(!cloud.dirty) saveCloud({dirty:true});
+  cloudSoon(5000);
+}
+function cloudSoon(ms){clearTimeout(cloudTimer); cloudTimer=setTimeout(()=>cloudPush(),ms)}
+function cloudError(status){
+  return new Error(status===401?'التوكن غلط أو انتهت مدته':status===403||status===429?'GitHub رفض الطلب، هنجرّب تاني بعدين':status===404?'التوكن محتاج صلاحية gist':'GitHub رد بخطأ '+status);
+}
+async function gh(url,opt={},token=cloud.token){
+  const c=new AbortController(), tm=setTimeout(()=>c.abort(),30000);
+  try{return await fetch(url,{...opt,cache:'no-store',signal:c.signal,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}})}
+  catch(e){throw new Error('مفيش اتصال، هيترفع لما النت يرجع')}
+  finally{clearTimeout(tm)}
+}
+async function cloudFind(token=cloud.token){
+  for(let page=1;page<=10;page++){
+    const r=await gh(`${GIST_API}?per_page=100&page=${page}`,{},token); if(!r.ok) throw cloudError(r.status);
+    const list=await r.json(), g=list.find(x=>x.files&&x.files[CLOUD_FILE]);
+    if(g) return g.id; if(list.length<100) break;
+  }
+  return '';
+}
+// بترجّع محتوى النسخة السحابية، أو null لو مفيش نسخة
+async function cloudRead(){
+  const r=await gh(`${GIST_API}/${cloud.gist}`);
+  if(r.status===404) return null; if(!r.ok) throw cloudError(r.status);
+  const f=((await r.json()).files||{})[CLOUD_FILE]; if(!f) return null;
+  if(!f.truncated) return f.content;
+  let raw; try{raw=await fetch(f.raw_url,{cache:'no-store'})}catch(e){throw new Error('مفيش اتصال، جرّب تاني')}
+  if(!raw.ok) throw cloudError(raw.status); return raw.text();
+}
+const cloudDevOf=text=>{try{return JSON.parse(text).device||''}catch(e){return ''}};
+async function cloudPush(manual){
+  if(!cloud.token||!DB) return;
+  if(cloudBusy){if(manual) toast('بيترفع دلوقتي');return}
+  if(cloud.ask){if(manual) cloudRestore();return}
+  if(!S.customers.length&&!S.cash.length){if(manual) toast('الدفتر فاضي، مش هنرفعه عشان النسخة السحابية ماتتمسحش');return}
+  if(!manual&&!cloud.dirty) return;
+  clearTimeout(cloudTimer); cloudBusy=true; saveCloud({}); const ver=cloudVer; let retry=0;
+  try{
+    if(!cloud.gist){const id=await cloudFind(); if(id) saveCloud({gist:id})}
+    if(cloud.gist){
+      const cur=await cloudRead();
+      if(cur===null) saveCloud({gist:''});
+      else if(![cloud.dev,cloud.seen].includes(cloudDevOf(cur)||'x')){saveCloud({ask:true,err:''}); return}
+    }
+    const body=JSON.stringify({description:'Daftar4 cloud backup',...(cloud.gist?{}:{public:false}),files:{[CLOUD_FILE]:{content:JSON.stringify({...backupData(),device:cloud.dev})}}});
+    const r=await gh(cloud.gist?`${GIST_API}/${cloud.gist}`:GIST_API,{method:cloud.gist?'PATCH':'POST',body});
+    if(!r.ok) throw cloudError(r.status);
+    const id=(await r.json()).id;
+    saveCloud({gist:id,seen:'',last:Date.now(),err:'',dirty:ver!==cloudVer});
+    if(cloud.dirty) retry=5000;
+  }catch(e){saveCloud({err:e.message||'تعذّر الرفع',dirty:true}); retry=5*60000; if(manual) toast(cloud.err)}
+  finally{cloudBusy=false; saveCloud({}); if(retry) cloudSoon(retry)}
+}
+// بعد ما المستخدم يختار (دمج / استبدال / إبقاء) الجهاز ده بيبقى صاحب النسخة، ويكمّل رفع تلقائي
+function cloudResolved(imp){
+  if(!imp.cloud||!cloud.token) return;
+  saveCloud({ask:false,dirty:true,seen:imp.cloud,err:''}); cloudVer++; cloudSoon(8000);
+}
+async function cloudRestore(){
+  if(!cloud.token) return cloudLinkSheet();
+  if(cloudBusy) return toast('بيترفع دلوقتي، جرّب بعد ثواني');
+  toast('بيجيب النسخة السحابية...');
+  try{
+    if(!cloud.gist){const id=await cloudFind(); if(id) saveCloud({gist:id})}
+    const text=cloud.gist?await cloudRead():null;
+    if(text===null) return toast('مفيش نسخة سحابية لسه');
+    if(!sheet) importSheet(parseBackup(text),cloudDevOf(text)||'x');
+  }catch(e){toast(e.message||'تعذّر الوصول للنسخة')}
+}
+function cloudCard(){
+  const head=setHead(IC.cloud,'c-blue','النسخ السحابي التلقائي');
+  if(!cloud.token) return `${head}<div class="hint" style="margin-top:0">بعد أي تغيير بتترفع نسخة لحسابك على GitHub لوحدها، ولو الموبايل ضاع ترجّع كل حاجة.</div><button class="btn primary" style="margin:10px 0 0" data-act="cloud-link">تفعيل</button>`;
+  const st=cloudBusy?['بيترفع...','']:cloud.ask?['محتاج قرارك','red']:cloud.err?['متوقف مؤقتًا','red']:cloud.dirty?['فيه تغييرات هتترفع','']:cloud.last?['متزامن','green']:['جاهز',''];
+  return `${head}
+    <div class="kv"><span class="k">الحالة</span><span class="${st[1]}">${st[0]}</span></div>
+    <div class="kv"><span class="k">آخر رفع</span><span>${cloud.last?dateLabel(cloud.last):'لسه'}</span></div>
+    ${cloud.ask?'<div class="hint" style="color:var(--red)">السحابة فيها نسخة من جهاز تاني. دوس «استرجاع» واختار، والرفع واقف لحد ما تختار.</div>':cloud.err?`<div class="hint" style="color:var(--red)">${esc(cloud.err)}</div>`:''}
+    <div class="btnrow" style="margin-top:10px"><button class="btn primary" data-act="cloud-now">ارفع دلوقتي</button><button class="btn soft" data-act="cloud-restore">استرجاع</button></div>
+    <button class="btn soft" style="margin:10px 0 0" data-act="cloud-off">إيقاف الربط</button>`;
+}
+function cloudLinkSheet(){
+  const g=growthToken();
+  openSheet(`<h3>تفعيل النسخ السحابي</h3>
+    ${g?`<button class="btn primary" data-act="cloud-reuse">استخدام ربط GitHub بتاع growth</button><div class="small-note">لقينا GitHub مربوط على الجهاز ده. نسخة الدفتر هتتحفظ في ملف منفصل ومش هتلمس نسخة growth.</div>`:''}
+    <label class="flabel" for="cl-token">${g?'أو حط توكن تاني':'توكن GitHub (بصلاحية gist)'}</label>
+    <input class="inp" id="cl-token" type="password" dir="ltr" autocomplete="off" placeholder="ghp_...">
+    <div class="err" id="cl-err"></div>
+    <button class="btn ${g?'soft':'primary'}" data-act="cloud-save">ربط</button>
+    <a class="btn soft" href="https://github.com/settings/tokens/new?scopes=gist&description=daftar4" target="_blank" rel="noopener">إنشاء توكن من GitHub</a>
+    <div class="small-note">النسخة فيها أسماء العملاء وأرقامهم، وبتتحفظ في Gist سري: مش ظاهر في البحث، لكن أي حد معاه الرابط يقدر يفتحه.</div>`);
+}
+async function cloudLink(token){
+  token=String(token||'').trim(); const err=$('#cl-err'); if(!err||cloudBusy) return;
+  if(!token){err.textContent='حط التوكن الأول';return}
+  err.textContent='بيتأكد من الربط...'; cloudBusy=true; let id='', ok=false;
+  try{id=await cloudFind(token); ok=true}catch(e){if(err.isConnected) err.textContent=e.message}
+  finally{cloudBusy=false}
+  if(!ok||!err.isConnected) return;
+  saveCloud({token,gist:id,dev:uid(),seen:'',last:0,err:'',dirty:true,ask:!!id});
+  closeSheet(()=>{render(); id?cloudRestore():cloudPush()});
+}
+function cloudOffSheet(){
+  openSheet(`<h3>إيقاف النسخ السحابي؟</h3><p>الرفع التلقائي هيقف والتوكن هيتمسح من الدفتر. النسخة اللي على GitHub وبياناتك هنا هيفضلوا زي ما هم.</p>
+    <button class="btn danger" data-act="cloud-off-ok">إيقاف</button><button class="btn soft" data-act="sheet-close">إلغاء</button>`);
+}
+function cloudOff(){clearTimeout(cloudTimer); saveCloud({token:'',gist:'',dev:'',last:0,dirty:false,ask:false,err:''}); closeSheet(()=>render())}
+addEventListener('online',()=>{if(cloud.dirty) cloudSoon(1500)});
+document.addEventListener('visibilitychange',()=>{if(cloud.dirty) document.hidden?cloudPush():cloudSoon(3000)});
 
 /* ================= Reports ================= */
 function periodRange(kind,txs){
@@ -1538,7 +1704,7 @@ function reportPdf(){
     if(await saveFile(r.name,r.blob,'application/pdf')) toast('اتنزّل ملف الـPDF');
   });
 }
-function statementSummary(c){
+function statementSummary(c,attached){
   const d=statementData(c), k=ccode(c), C=curOf(k), m=v=>`${fmt(v,k)} ${C.label}`;
   return [`كشف حساب ${cleanName(c.name)} من ${settings.shop}`,
     `الفترة: ${dmy(d.from)} إلى ${dmy(d.to)}`,
@@ -1546,18 +1712,18 @@ function statementSummary(c){
     `إجمالي المسحوب: ${m(d.give)}`,
     `إجمالي المدفوع: ${m(d.take)}`,
     d.closing>0?`المستحق عليك: ${m(d.closing)}`:d.closing<0?`المستحق لك: ${m(d.closing)}`:'الحساب خالص',
-    '',`التفاصيل في ملف الـPDF المرفق.`].join('\n');
+    ...(attached?['','التفاصيل في ملف الـPDF المرفق.']:[])].join('\n');
 }
 function reportWa(){
   return withBusy('rep-wa',async prog=>{
-    const c=getC(S.cid), r=await buildPdf(prog), summary=statementSummary(c);
+    const c=getC(S.cid), r=await buildPdf(prog), summary=statementSummary(c,true);
     const file=new File([r.blob],r.name,{type:'application/pdf'});
     let canShare=false; try{canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
     S.rep.out={file,blob:r.blob,name:r.name,summary};
     sheetContent(`<h3>كشف الحساب جاهز</h3>
       <div class="preview"><bdi>${esc(r.name)}</bdi><br>${r.pages} صفحة</div>
       ${canShare?`<button class="btn wa" data-act="wa-share">مشاركة الملف على واتساب</button>`:''}
-      <a class="btn ${canShare?'soft':'wa'}" href="${esc(waLink(c,summary))}" target="_blank" rel="noopener">إرسال الملخص في محادثة ${esc(cleanName(c.name))}</a>
+      <a class="btn ${canShare?'soft':'wa'}" href="${esc(waLink(c,statementSummary(c)))}" target="_blank" rel="noopener">إرسال الملخص في محادثة ${esc(cleanName(c.name))}</a>
       <button class="btn soft" data-act="wa-dl">تنزيل الملف</button>
       <div class="small-note" style="margin-top:12px">${canShare?'من قايمة المشاركة اختار واتساب، وبعدين محادثة العميل.':'المشاركة المباشرة للملفات مش متاحة هنا: نزّل الملف، وافتح المحادثة، وابعته كمرفق.'}</div>`);
   });
@@ -1726,7 +1892,7 @@ document.addEventListener('click',e=>{
     case 'nav': S.view=el.dataset.v; S.txLimit=100; history.replaceState({view:S.view},''); render(); break;
     case 'theme-toggle': settings.theme=isDark()?'light':'dark'; saveSettings(); applyTheme(); render(); break;
     case 'theme': settings.theme=el.dataset.v; saveSettings(); applyTheme(); render(); break;
-    case 'currency': if(settings.currency!==el.dataset.v){settings.currency=el.dataset.v; saveSettings(); render(); toast(`العملاء الجداد هيبقوا بـ ${CUR[settings.currency].name}`)} break;
+    case 'currency': if(settings.currency!==el.dataset.v){settings.currency=el.dataset.v; saveSettings(); cloudChanged(); render(); toast(`العملاء الجداد هيبقوا بـ ${CUR[settings.currency].name}`)} break;
     case 'filter': filterSheet(); break;
     case 'sort': S.sort=el.dataset.v; filterSheet.redraw(); render(); break;
     case 'cur-filter': S.curF=el.dataset.v; filterSheet.redraw(); render(); break;
@@ -1771,6 +1937,14 @@ document.addEventListener('click',e=>{
     case 'backup': doBackup(); break;
     case 'snooze': settings.backupSnooze=Date.now()+DAY; saveSettings(); render(); break;
     case 'import': $('#fileIn').click(); break;
+    case 'cloud-link': cloudLinkSheet(); break;
+    case 'cloud-save': cloudLink($('#cl-token').value); break;
+    case 'cloud-reuse': cloudLink(growthToken()); break;
+    case 'cloud-now': cloudPush(true); break;
+    case 'cloud-restore': cloudRestore(); break;
+    case 'cloud-keep': {const imp=S.imp; S.imp=null; if(imp) cloudResolved(imp); closeSheet(()=>{cloudChanged();render()}); break;}
+    case 'cloud-off': cloudOffSheet(); break;
+    case 'cloud-off-ok': cloudOff(); break;
     case 'imp-merge': doMerge(); break;
     case 'imp-replace':
       sheetContent(`<h3>استبدال كل البيانات؟</h3>
@@ -1804,7 +1978,7 @@ document.addEventListener('click',e=>{
       const R=S.crpt; R.sel=Math.min(nowKey(),R.sel+Number(el.dataset.d));
       if(R.sel>R.end) R.end=R.sel; if(R.sel<R.end-5) R.end=R.sel+5;
       render(); break;}
-    case 'cash-currency': if(settings.cashCurrency!==el.dataset.v){settings.cashCurrency=el.dataset.v; saveSettings(); render(); toast(`دفتر المصاريف بقى بـ ${CUR[settings.cashCurrency].name}`)} break;
+    case 'cash-currency': if(settings.cashCurrency!==el.dataset.v){settings.cashCurrency=el.dataset.v; saveSettings(); cloudChanged(); render(); toast(`دفتر المصاريف بقى بـ ${CUR[settings.cashCurrency].name}`)} break;
     case 'ui-scale': settings.uiScale=Number(el.dataset.v); saveSettings(); applyScale(); render(); break;
     case 'install': doInstall(); break;
     case 'install-steps': installSteps(); break;
@@ -1822,6 +1996,62 @@ document.addEventListener('click',e=>{
     case 'sheet-close': closeSheet(); break;
     case 'undo':{const f=undoFn; undoFn=null; $('#toast').classList.remove('show'); f&&f(); break;}
   }
+});
+
+/* ================= Swipe (سحب المعاملة) ================= */
+// الزراير بتتعمل وقت السحب بس، فالقايمة بتفضل خفيفة. السحب لفوق وتحت بيفضل سكرول عادي.
+const SW_W=144; let swOpen=null, swDrag=null, swEat=false;
+function swSet(el,x){
+  el.querySelector('.tx').style.transform=x?`translateX(${x}px)`:'';
+  let p=el.querySelector('.swact');
+  if(!x){if(p){p.style.opacity=0; p.style.pointerEvents='none'; setTimeout(()=>{if(el!==swOpen&&!(swDrag&&swDrag.el===el)) p.remove()},200)} return}
+  const side=x>0?'l':'r';
+  if(!p){p=document.createElement('div'); p.innerHTML=`<button class="e" data-act="${el.dataset.e}" data-id="${esc(el.dataset.id)}">${IC.edit}تعديل</button><button class="d" data-act="${el.dataset.d}" data-id="${esc(el.dataset.id)}">${IC.trash}مسح</button>`; el.prepend(p)}
+  p.className='swact '+side; p.style.pointerEvents='';
+  // بيظهروا على قد المسافة المسحوبة عشان مايبانوش من تحت الزجاج
+  const hide=Math.max(0,136-Math.max(0,Math.abs(x)-8)); p.style.clipPath=side==='l'?`inset(0 ${hide}px 0 0)`:`inset(0 0 0 ${hide}px)`; p.style.opacity=1;
+}
+function swClose(){const el=swOpen; swOpen=null; if(el&&el.isConnected) swSet(el,0)}
+document.addEventListener('pointerdown',e=>{
+  swEat=false; swDrag=null;
+  const el=e.target.closest?.('.sw');
+  if(swOpen&&!swOpen.isConnected) swOpen=null;
+  if(swOpen&&el!==swOpen) swClose();
+  if(!el||!e.isPrimary||e.button||e.target.closest('.swact')) return;
+  const z=Number(document.documentElement.style.zoom)||1;
+  swDrag={el,id:e.pointerId,x:e.clientX,y:e.clientY,base:el===swOpen?(swOpen._x||0):0,cur:0,on:false,z,open:el===swOpen};
+});
+document.addEventListener('pointermove',e=>{
+  const d=swDrag; if(!d||e.pointerId!==d.id) return;
+  const dx=(e.clientX-d.x)/d.z, dy=(e.clientY-d.y)/d.z;
+  if(!d.on){
+    if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){swDrag=null;return}
+    if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.3) return;
+    d.on=true; d.el.classList.add('drag'); try{d.el.setPointerCapture(e.pointerId)}catch(err){}
+  }
+  let x=d.base+dx; if(Math.abs(x)>SW_W) x=Math.sign(x)*(SW_W+(Math.abs(x)-SW_W)*.2);
+  d.cur=x; swSet(d.el,x);
+});
+function swEnd(e){
+  const d=swDrag; if(!d||e.pointerId!==d.id) return; swDrag=null;
+  if(!d.on){if(d.open&&e.type==='pointerup'){swEat=true; swClose()} return}
+  d.el.classList.remove('drag'); swEat=true; setTimeout(()=>{swEat=false},350);
+  const moved=Math.abs(d.cur)-Math.abs(d.base), same=!d.base||Math.sign(d.cur)===Math.sign(d.base);
+  if(e.type==='pointerup'&&same&&(d.base?moved>-30:Math.abs(d.cur)>50)){const x=Math.sign(d.cur)*SW_W; d.el._x=x; swOpen=d.el; swSet(d.el,x)}
+  else{swOpen=null; swSet(d.el,0)}
+}
+document.addEventListener('pointerup',swEnd); document.addEventListener('pointercancel',swEnd);
+document.addEventListener('click',e=>{if(swEat){swEat=false; if(e.target.closest('.sw')&&!e.target.closest('.swact')){e.stopPropagation();e.preventDefault()}}},true);
+document.addEventListener('scroll',()=>{if(swOpen) swClose()},true);
+
+// لوحة الأرقام: اهتزاز خفيف وحواف حمراء مع كل ضغطة (الحواف بتفضل لحظة عشان تبان حتى في اللمسة السريعة)
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest?.('.pad .key,.save'); if(!b||b.disabled) return;
+  try{navigator.vibrate?.(15)}catch(err){}
+  if(!b.classList.contains('key')) return;
+  b.classList.add('hit'); const t0=Date.now();
+  const off=()=>{removeEventListener('pointerup',off);removeEventListener('pointercancel',off);setTimeout(()=>b.classList.remove('hit'),Math.max(0,150-(Date.now()-t0)))};
+  addEventListener('pointerup',off); addEventListener('pointercancel',off);
 });
 
 document.addEventListener('keydown',e=>{
@@ -1911,6 +2141,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http') && docum
   if(S.view==='cashPeriod'&&!S.periods.some(x=>x.id===S.pid)) S.view='cashArchive';
   history.replaceState({view:S.view,cid:S.cid,pid:S.pid},'');
   render();
+  if(cloud.dirty) cloudSoon(4000); // تغييرات ماترفعتش المرة اللي فاتت
 })();
 </script>
 </body>

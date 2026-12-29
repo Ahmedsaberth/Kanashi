@@ -1,5 +1,7 @@
 // غيّر رقم النسخة ده كل ما تعدّل index.html عشان الموبايل ياخد التحديث
-const CACHE = 'daftar-v7';
+const CACHE = 'daftar-v8';
+// الخطوط والمكتبات في كاش منفصل ثابت، عشان التحديث مايمسحهاش وتتحمّل من جديد
+const LIBS = 'daftar-libs';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -9,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== LIBS).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -22,8 +24,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   if (RUNTIME.some(h => url.hostname === h)) {
-    e.respondWith(caches.open(CACHE).then(async c => {
+    e.respondWith(caches.open(LIBS).then(async c => {
       const hit = await c.match(req);
+      if (hit && hit.type !== 'opaque' && url.hostname !== 'fonts.googleapis.com') return hit; // ملفات برقم نسخة ثابت، مش محتاجة تتحمّل تاني
       const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
       return hit || net;
     }));
