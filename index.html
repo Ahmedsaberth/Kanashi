@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#eaf2fc">
-<title>دفتر الديون</title>
+<title>كناشي</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="دفتري">
+<meta name="apple-mobile-web-app-title" content="كناشي">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   دفتري — تصميم زجاجي (Glass)
+   كناشي (Kanashi) — تصميم زجاجي (Glass)
    الألوان مأخوذة من النسخة القديمة: أزرق #2a8cf0 · أخضر · أحمر · كحلي #1f3557
    القاعدة اللونية في كل التطبيق:
      أحمر  = أعطيت / مصروف / فلوس ليك برّه (العميل عليه)
@@ -477,8 +477,10 @@ download2:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7 9l5-5 5 5
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const S={cash:[],periods:[],pid:null,crpt:null,customers:[],txs:[],view:'home',cid:null,q:'',sort:'recent',showArch:false,curF:'all',txLimit:100,calc:null,rep:null,imp:null};
-let settings={theme:'system',shop:'دفتري',currency:'KWD',cashCurrency:'KWD',uiScale:1,lastBackup:0,backupSnooze:0};
+let settings={theme:'system',shop:'كناشي',currency:'KWD',cashCurrency:'KWD',uiScale:1,lastBackup:0,backupSnooze:0};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('daftar-settings')||'{}'))}catch(e){}
+// الاسم الافتراضي القديم بيتحوّل للجديد، والاسم اللي المستخدم كتبه بنفسه بيفضل. أسماء التخزين (daftar-*) ثابتة عشان البيانات.
+const shopName=n=>!n||n==='دفتري'?'كناشي':n; settings.shop=shopName(settings.shop);
 function saveSettings(){try{localStorage.setItem('daftar-settings',JSON.stringify(settings))}catch(e){}}
 if(!settings.v3){settings.currency='KWD'; if(!settings.cashCurrency) settings.cashCurrency='KWD'; settings.v3=1; saveSettings()}
 function applyScale(){const z=Number(settings.uiScale)||1; document.documentElement.style.zoom=z===1?'':String(z)}
@@ -1295,7 +1297,7 @@ function renderMore(){
     </div>
     ${nav('more')}
   </div>`;
-  $('#shop').addEventListener('change',e=>{settings.shop=e.target.value.trim()||'دفتري';saveSettings();cloudChanged()});
+  $('#shop').addEventListener('change',e=>{settings.shop=e.target.value.trim()||'كناشي';saveSettings();cloudChanged()});
 }
 
 /* ================= Sheets ================= */
@@ -1397,7 +1399,7 @@ function backupData(){
 }
 async function doBackup(){
   const data=backupData();
-  const ok=await saveFile(`daftar-backup-${ymd(Date.now())}.json`,JSON.stringify(data),'application/json');
+  const ok=await saveFile(`kanashi-backup-${ymd(Date.now())}.json`,JSON.stringify(data),'application/json');
   if(ok){settings.lastBackup=Date.now(); settings.backupSnooze=0; saveSettings(); render(); toast('اتنزّلت النسخة الاحتياطية')}
 }
 function parseBackup(text){
@@ -1423,7 +1425,7 @@ function parseBackup(text){
     period:pids.has(t.period)?t.period:null,...(t.carry?{carry:true}:{}),...(t.updatedAt?{updatedAt:Number(t.updatedAt)}:{})
   }));
   const ds=d.settings||{}, set={};
-  if(typeof ds.shop==='string'&&ds.shop.trim()) set.shop=ds.shop.trim().slice(0,30);
+  if(typeof ds.shop==='string'&&ds.shop.trim()) set.shop=shopName(ds.shop.trim().slice(0,30));
   if(CUR[ds.currency]) set.currency=ds.currency;
   if(CUR[ds.cashCurrency]) set.cashCurrency=ds.cashCurrency;
   return {customers,txs,cash,periods,settings:set,exportedAt:Number(d.exportedAt)||0};
@@ -1578,7 +1580,7 @@ function cloudLinkSheet(){
     <input class="inp" id="cl-token" type="password" dir="ltr" autocomplete="off" placeholder="ghp_...">
     <div class="err" id="cl-err"></div>
     <button class="btn ${g?'soft':'primary'}" data-act="cloud-save">ربط</button>
-    <a class="btn soft" href="https://github.com/settings/tokens/new?scopes=gist&description=daftar4" target="_blank" rel="noopener">إنشاء توكن من GitHub</a>
+    <a class="btn soft" href="https://github.com/settings/tokens/new?scopes=gist&description=kanashi" target="_blank" rel="noopener">إنشاء توكن من GitHub</a>
     <div class="small-note">النسخة فيها أسماء العملاء وأرقامهم، وبتتحفظ في Gist سري: مش ظاهر في البحث، لكن أي حد معاه الرابط يقدر يفتحه.</div>`);
 }
 async function cloudLink(token){

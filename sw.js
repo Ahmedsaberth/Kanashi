@@ -1,5 +1,5 @@
 // غيّر رقم النسخة ده كل ما تعدّل index.html عشان الموبايل ياخد التحديث
-const CACHE = 'daftar-v16';
+const CACHE = 'kanashi-v17';
 // الخطوط والمكتبات في كاش منفصل ثابت، عشان التحديث مايمسحهاش وتتحمّل من جديد
 const LIBS = 'daftar-libs';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== LIBS).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('kanashi-v') && k !== CACHE) /* كاش التطبيقات التانية على نفس الموقع مايتمسحش */.map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
