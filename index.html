@@ -710,8 +710,10 @@ addEventListener('popstate',e=>{
 });
 const VDEPTH={home:0,cash:0,more:0,customer:1,reports:1,cashArchive:1,cashReports:1,cashPeriod:2,calc:2};
 let lastView='';
-// فتح العميل وشاشة أخذت/أعطيت: الصفحة الجديدة بتدخل من اليمين وبتزق القديمة بعرض الشاشة، والرجوع بالعكس
-const PUSH={'home>customer':1,'customer>calc':1,'customer>home':-1,'calc>customer':-1};
+// فتح العميل وشاشة أخذت/أعطيت وشاشات دفتر المصاريف: الصفحة الجديدة بتدخل من اليمين وبتزق القديمة بعرض الشاشة، والرجوع بالعكس
+const PUSH={'home>customer':1,'customer>calc':1,'customer>home':-1,'calc>customer':-1,
+  'cash>calc':1,'calc>cash':-1,'cash>cashReports':1,'cashReports>cash':-1,'cashReports>calc':1,'calc>cashReports':-1,
+  'cash>cashArchive':1,'cashArchive>cash':-1,'cashArchive>cashPeriod':1,'cashPeriod>cashArchive':-1};
 let pushEnd=null;
 function pagePush(old,dir,x0,top){
   const cur=app.firstElementChild, W=app.clientWidth; if(!old||!cur||!cur.animate) return;
