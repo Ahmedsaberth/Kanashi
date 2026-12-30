@@ -98,6 +98,8 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
     var(--bg)}
 #app{height:100%;max-width:520px;margin:0 auto;position:relative}
 .screen{height:100%;display:flex;flex-direction:column;position:relative;animation:fadeIn .14s ease-out}
+/* الصفحة القديمة وهي خارجة */
+.screen.ghost{position:absolute;inset:0;pointer-events:none}
 @keyframes fadeIn{from{opacity:.4}to{opacity:1}}
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 *{scrollbar-width:none}
@@ -708,8 +710,36 @@ addEventListener('popstate',e=>{
 });
 const VDEPTH={home:0,cash:0,more:0,customer:1,reports:1,cashArchive:1,cashReports:1,cashPeriod:2,calc:2};
 let lastView='';
+// فتح العميل وشاشة أخذت/أعطيت: الصفحة الجديدة بتدخل من اليمين وبتزق القديمة بعرض الشاشة، والرجوع بالعكس
+const PUSH={'home>customer':1,'customer>calc':1,'customer>home':-1,'calc>customer':-1};
+let pushEnd=null;
+function pagePush(old,dir,x0,top){
+  const cur=app.firstElementChild, W=app.clientWidth; if(!old||!cur||!cur.animate) return;
+  cur.style.animation=old.style.animation='none'; old.classList.add('ghost'); old.inert=true;
+  app.style.overflow='clip'; app.append(old);
+  const os=old.querySelector('.scroll'); if(os) os.scrollTop=top;
+  const mv=(el,a,b)=>{const m=el.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],{duration:420,easing:'cubic-bezier(.42,0,.58,1)',fill:'both'}); m.currentTime=34; return m};
+  const A=mv(old,x0,-dir*W), B=mv(cur,x0+dir*W,0);
+  pushAt=(x,y)=>{const t=B.currentTime; A.currentTime=B.currentTime=420; const b=document.elementFromPoint(x,y)?.closest('[data-act]'); A.currentTime=B.currentTime=t; return b&&!b.disabled?b:null};
+  const end=pushEnd=()=>{if(pushEnd!==end) return; pushEnd=null; B.cancel(); A.cancel(); old.remove(); app.style.overflow=''};
+  B.onfinish=end;
+}
+// لو دوست والصفحة لسه بتتحرك: اللمسة بتتحسب للزرار اللي مكانه النهائي تحت صباعك، عشان مايتكتبش رقم غلط أو يضيع
+let pushAt=null, pushTap=null;
+addEventListener('pointerdown',e=>{
+  if(!e.isTrusted) return; pushTap=null; if(!pushEnd||!e.isPrimary||!app.contains(e.target)) return;
+  const b=pushAt(e.clientX,e.clientY); pushTap={b};
+  if(b===e.target.closest('[data-act]')) return;
+  e.stopImmediatePropagation(); if(b) b.dispatchEvent(new PointerEvent('pointerdown',e));
+},true);
+addEventListener('click',e=>{
+  const p=pushTap; if(!p||!e.isTrusted) return; pushTap=null;
+  e.stopImmediatePropagation(); e.preventDefault(); if(p.b&&p.b.isConnected&&!p.b.closest('.ghost')) p.b.click();
+},true);
 function render(){
-  const sc=app.querySelector('.scroll');
+  const sc=app.querySelector('.scroll'), old=app.firstElementChild, dir=!RM.matches&&PUSH[lastView+'>'+S.view], top=sc?sc.scrollTop:0;
+  const x0=dir&&pushEnd?new DOMMatrix(getComputedStyle(old).transform).m41:0; // لو رجعت في نص الحركة بتكمّل من مكانها
+  if(pushEnd) pushEnd();
   if(sc&&app.dataset.v) scrollMem[app.dataset.v]=sc.scrollTop;
   if(S.view!=='calc') S.calc=null;
   if(S.view==='customer') renderCustomer();
@@ -722,10 +752,11 @@ function render(){
   else if(S.view==='cashReports') renderCashReports();
   else renderHome();
   // دخول صفحة بينزلق من الشمال، والرجوع من اليمين (اتجاه العربي)
-  const dv=lastView&&lastView!==S.view?VDEPTH[S.view]-VDEPTH[lastView]:0; lastView=S.view;
-  if(dv&&!RM.matches) app.firstElementChild?.animate?.([{transform:`translateX(${dv>0?-30:30}px)`},{transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
+  const dv=lastView&&lastView!==S.view?VDEPTH[S.view]-VDEPTH[lastView]:0, dvFrom=lastView; lastView=S.view;
+  if(!dir&&dv&&!RM.matches) app.firstElementChild?.animate?.([{transform:`translateX(${dv>0?-30:30}px)`},{transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});
   const k=viewKey(); app.dataset.v=k;
   const ns=app.querySelector('.scroll'); if(ns&&scrollMem[k]) ns.scrollTop=scrollMem[k];
+  if(dir&&PUSH[dvFrom+'>'+S.view]===dir) pagePush(old,dir,x0,top);
 }
 
 /* ================= Home ================= */
