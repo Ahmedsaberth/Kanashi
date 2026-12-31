@@ -1060,13 +1060,15 @@ function applyKey(key,e){
   if(e.length>40) return;
   k.expr=e; syncAutoNote(key); updateCalc();
 }
-// الملاحظة التلقائية من عملية الضرب: 83×5.8 ← سطر «83 الف» وتحته السعر «5.800» (من غير ما تمسح ملاحظة كتبتها بإيدك)
-// k.autoNote = آخر ملاحظة كتبها التطبيق، و k.base = العدد والسعر والمبلغ اللي الملاحظة محسوبة عليهم
-const AUTO_NOTE=/^(\d+(?:\.\d+)?)\s*[اأ]لف(?:\s+(\d+(?:\.\d+)?))?$/;
-function autoNoteText(num,price){
-  if(!price) return num+' الف';
-  return num+' الف\n'+price.toFixed(Math.max(3,(String(price).split('.')[1]||'').length));
-}
+// الملاحظة التلقائية من عملية الضرب: الرقمين تحت بعض بنفس ترتيب الكتابة (83×5.8 ← «83» وتحتها «5.800»، والعكس لو اتكتبت بالعكس)
+// k.autoNote = آخر ملاحظة كتبها التطبيق، و k.base = الرقمين والمبلغ اللي الملاحظة محسوبة عليهم، و pi = مكان السعر فيهم (‎-1 = مش معروف)
+const OLD_NOTE=/^(\d+(?:\.\d+)?)\s*[اأ]لف(?:\s+(\d+(?:\.\d+)?))?$/, PAIR_NOTE=/^(\d+(?:\.\d+)?)[ \t]*\n[ \t]*(\d+(?:\.\d+)?)$/;
+function noteNum(x){const v=String(parseFloat(x)), d=(v.split('.')[1]||'').length; return d?Number(v).toFixed(Math.max(3,d)):v}
+const pairNote=n=>n.map(noteNum).join('\n');
+// اللي فيه كسور هو السعر. لو الاتنين زي بعض مابنخمّنش
+function priceAt(n){const f=n.map(x=>!Number.isInteger(Number(x))); return f[0]===f[1]?-1:f[0]?0:1}
+// في السطر الواحد (صورة الواتساب والـPDF) الرقمين بيتكتبوا «83 × 5.800» عشان مايلزقوش في بعض
+const noteLine=n=>String(n||'').trim().replace(PAIR_NOTE,'$1 × $2').replace(/\s+/g,' ');
 function fitNote(){
   const el=$('#cnote'); if(!el) return;
   el.style.height='21px'; if(el.scrollHeight>22) el.style.height='42px';
@@ -1074,12 +1076,18 @@ function fitNote(){
 function setAutoNote(val){
   const k=S.calc, el=$('#cnote'); k.note=k.autoNote=val; if(el){el.value=val; fitNote()}
 }
-// عند فتح معاملة للتعديل: لو ملاحظتها من النوع التلقائي بنعرف منها العدد والسعر. القديمة اللي من غير سعر بنحسبه من المبلغ
+// عند فتح معاملة للتعديل: لو ملاحظتها من النوع التلقائي (الجديد، أو القديم اللي فيه «الف») بنعرف منها الرقمين
 function initAutoNote(){
-  const k=S.calc, m=k.note.trim().match(AUTO_NOTE); k.carry=k.expr; if(!m) return;
-  const total=Number(k.expr), num=Number(m[1]); let price=Number(m[2])||0;
-  if(!price&&num>0){const p=Math.round(total/num*1000)/1000; if(Math.abs(p*num-total)<1e-6) price=p}
-  k.autoNote=k.note; k.base={num:m[1],price,total};
+  const k=S.calc, note=k.note.trim(), total=Number(k.expr); k.carry=k.expr;
+  let m=note.match(PAIR_NOTE);
+  if(m){
+    const n=[m[1],m[2]]; if(trimNum(n[0]*n[1])!==trimNum(total)) return; // رقمين مكتوبين بالإيد ومش عملية المبلغ ده
+    k.base={n,pi:priceAt(n),total};
+  }else if(m=note.match(OLD_NOTE)){
+    let p=Number(m[2])||0; if(!p&&Number(m[1])>0){const x=Math.round(total/m[1]*1000)/1000; if(Math.abs(x*m[1]-total)<1e-6) p=x}
+    k.base=p?{n:[m[1],String(p)],pi:1,total}:null;
+  }else return;
+  k.autoNote=k.note;
 }
 function syncAutoNote(key){
   const k=S.calc; if(!k||key==='='||key==='M+'||key==='M-') return;
@@ -1090,16 +1098,17 @@ function syncAutoNote(key){
   if(num){
     if(k.note.trim()!==''&&k.note!==k.autoNote) return;
     const m=k.expr.slice(i+1).match(/^([0-9.]+)(?!%|[0-9.])/), price=m?parseFloat(m[1])||0:0;
-    if(price) k.base={num,price,total:v};
-    return setAutoNote(autoNoteText(num,price));
+    const n=price?[num,String(price)]:[num];
+    if(price) k.base={n,pi:priceAt(n),total:v};
+    return setAutoNote(pairNote(n));
   }
-  // مبلغ من غير ضرب: الملاحظة القديمة مابقتش مظبوطة. لو المبلغ عدد صحيح من الآلاف بنفس السعر بيتحسب، غير كده بتتمسح
+  // مبلغ من غير ضرب: الملاحظة القديمة مابقتش مظبوطة. لو المبلغ بيقسم على نفس السعر وبيطلع عدد صحيح بيتحسب، غير كده بتتمسح
   if(k.autoNote==null||k.note!==k.autoNote) return;
   const b=k.base; let val='';
   if(b&&v>0){
-    const n=b.price?Math.round(v/b.price):0;
-    if(v===b.total) val=autoNoteText(b.num,b.price);
-    else if(n>0&&Math.abs(n*b.price-v)<1e-6) val=autoNoteText(String(n),b.price);
+    const p=b.pi<0?0:Number(b.n[b.pi]), q=p?Math.round(v/p):0;
+    if(v===b.total) val=pairNote(b.n);
+    else if(q>0&&Math.abs(q*p-v)<1e-6) val=pairNote(b.pi?[q,p]:[p,q]);
   }
   setAutoNote(val);
 }
@@ -1311,7 +1320,7 @@ function renderCashReports(){
       ${top.length?`<div class="rsec">أكبر المصاريف في ${MONTHS[m]}</div>
       <div class="rlist">${top.map(t=>`<button class="row" data-act="cash-tx" data-id="${t.id}">
         <div class="cbox out">${IC.minusC}</div>
-        <div class="rmid"><div class="rname">${t.note?esc(t.note):'مصروف'}</div><div class="rsub">${cashDate(t.date)}</div></div>
+        <div class="rmid"><div class="rname">${t.note?esc(noteLine(t.note)):'مصروف'}</div><div class="rsub">${cashDate(t.date)}</div></div>
         <div class="ramt"><div class="v red">${money(t.amount,code)}</div></div>
       </button>`).join('')}</div>`:''}
       <div style="height:24px"></div>
@@ -1782,7 +1791,7 @@ function buildStatement(c){
   const rows=[`<tr class="hl"><td>${dmy(d.from)}</td><td>رصيد أول المدة</td><td class="n"></td><td class="n"></td>${balCell(run,k)}</tr>`];
   for(const t of d.rows){
     run+=t.type==='give'?t.amount:-t.amount;
-    rows.push(`<tr><td>${tm(t.date)}</td><td>${t.note?esc(t.note):'<span class="muted">—</span>'}</td><td class="n r">${t.type==='give'?fixed(t.amount,k):''}</td><td class="n g">${t.type==='take'?fixed(t.amount,k):''}</td>${balCell(run,k)}</tr>`);
+    rows.push(`<tr><td>${tm(t.date)}</td><td>${t.note?esc(noteLine(t.note)):'<span class="muted">—</span>'}</td><td class="n r">${t.type==='give'?fixed(t.amount,k):''}</td><td class="n g">${t.type==='take'?fixed(t.amount,k):''}</td>${balCell(run,k)}</tr>`);
   }
   rows.push(`<tr class="hl"><td>${dmy(d.to)}</td><td>الرصيد الختامي</td><td class="n r">${fixed(d.give,k)}</td><td class="n g">${fixed(d.take,k)}</td>${balCell(d.closing,k)}</tr>`);
   const box=(l,v,cls,extra='')=>`<div class="pg-box"><div class="l">${l}</div><div class="v ${cls}">${v} <small>${C.short}</small>${extra}</div></div>`;
@@ -1969,7 +1978,7 @@ function accountCanvas(c){
     x.beginPath(); x.moveTo(cx,cy-9); x.lineTo(cx,cy+9); x.moveTo(cx-7,cy+d*2); x.lineTo(cx,cy+d*9); x.lineTo(cx+7,cy+d*2); x.stroke();
     text(give?'أعطيت':'أخذت',R-70,y+32,16.5,700,color);
     text(`${dmy(t.date)} · ${tm.t} ${tm.ap}`,R-70,y+56,13,500,P.muted);
-    if(t.note) text(t.note.replace(/\s+/g,' '),R-70,y+81,13.5,500,P.text,'right',W-2*M-90);
+    if(t.note) text(noteLine(t.note),R-70,y+81,13.5,500,P.text,'right',W-2*M-90);
     amount(t.amount,M+16,y+32,18,color,'left',200);
     const rw=amount(o.r,M+16,y+56,12.5,col(o.r),'left',125); text('الرصيد بعدها',M+16+rw+6,y+56,12,500,P.muted,'left');
     y+=h+GAP;
