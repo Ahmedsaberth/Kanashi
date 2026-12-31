@@ -356,6 +356,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .dates{display:flex;gap:8px;margin-top:10px}
 .dates label{flex:1;font-size:12.5px;color:var(--muted)}
 .dates .inp{margin:4px 0 0}
+#tokText{direction:ltr;text-align:left;font-size:13px;line-height:1.6;overflow-wrap:anywhere;padding:10px 12px;margin-top:8px;border-radius:12px;background:var(--blue-soft);-webkit-user-select:all;user-select:all}
 .btnrow{display:flex;gap:8px;margin-top:6px}
 .btnrow .btn{flex:1}
 .btn:disabled{opacity:.5;cursor:default}
@@ -1659,6 +1660,23 @@ async function cloudRestore(){
     if(!sheet) importSheet(parseBackup(text),cloudDevOf(text)||'x');
   }catch(e){toast(e.message||'تعذّر الوصول للنسخة')}
 }
+// التوكن: مخفي كل ما التطبيق يتفتح، ومابيتكتبش في الصفحة غير وهو ظاهر
+let tokShown=false;
+function tokBox(){
+  return `<button class="btn soft" style="margin:10px 0 0" data-act="tok-toggle" aria-expanded="${tokShown}">${tokShown?'إخفاء توكن GitHub':'إظهار توكن GitHub'}</button>
+    ${tokShown?`<div id="tokText">${esc(cloud.token)}</div>
+    <button class="btn primary" style="margin:8px 0 0" data-act="tok-copy">نسخ التوكن</button>
+    <div class="hint">ده زي كلمة السر: أي حد معاه التوكن يقدر يفتح نسختك ويعدّل فيها أو يمسحها. ماتبعتوش لحد.</div>`:''}`;
+}
+async function tokCopy(){
+  try{await navigator.clipboard.writeText(cloud.token); toast('التوكن اتنسخ')}
+  catch(e){
+    const el=$('#tokText'); if(!el) return;
+    const g=getSelection(), a=document.createRange(); a.selectNodeContents(el); g.removeAllRanges(); g.addRange(a);
+    let ok=false; try{ok=document.execCommand('copy')}catch(x){}
+    toast(ok?'التوكن اتنسخ':'التوكن متحدد، دوس عليه وانسخه');
+  }
+}
 function cloudCard(){
   const head=setHead(IC.cloud,'c-blue','النسخ السحابي التلقائي');
   if(!cloud.token) return `${head}<div class="hint" style="margin-top:0">بعد أي تغيير بتترفع نسخة لحسابك على GitHub لوحدها، ولو الموبايل ضاع ترجّع كل حاجة.</div><button class="btn primary" style="margin:10px 0 0" data-act="cloud-link">تفعيل</button>`;
@@ -1668,6 +1686,7 @@ function cloudCard(){
     <div class="kv"><span class="k">آخر رفع</span><span>${cloud.last?dateLabel(cloud.last):'لسه'}</span></div>
     ${cloud.ask?'<div class="hint" style="color:var(--red)">السحابة فيها نسخة من جهاز تاني. دوس «استرجاع» واختار، والرفع واقف لحد ما تختار.</div>':cloud.err?`<div class="hint" style="color:var(--red)">${esc(cloud.err)}</div>`:''}
     <div class="btnrow" style="margin-top:10px"><button class="btn primary" data-act="cloud-now">ارفع دلوقتي</button><button class="btn soft" data-act="cloud-restore">استرجاع</button></div>
+    ${tokBox()}
     <button class="btn soft" style="margin:10px 0 0" data-act="cloud-off">إيقاف الربط</button>`;
 }
 function cloudLinkSheet(){
@@ -1695,7 +1714,7 @@ function cloudOffSheet(){
   openSheet(`<h3>إيقاف النسخ السحابي؟</h3><p>الرفع التلقائي هيقف والتوكن هيتمسح من الدفتر. النسخة اللي على GitHub وبياناتك هنا هيفضلوا زي ما هم.</p>
     <button class="btn danger" data-act="cloud-off-ok">إيقاف</button><button class="btn soft" data-act="sheet-close">إلغاء</button>`);
 }
-function cloudOff(){clearTimeout(cloudTimer); saveCloud({token:'',gist:'',dev:'',last:0,dirty:false,ask:false,err:''}); closeSheet(()=>render())}
+function cloudOff(){tokShown=false; clearTimeout(cloudTimer); saveCloud({token:'',gist:'',dev:'',last:0,dirty:false,ask:false,err:''}); closeSheet(()=>render())}
 addEventListener('online',()=>{if(cloud.dirty) cloudSoon(1500)});
 document.addEventListener('visibilitychange',()=>{if(cloud.dirty) document.hidden?cloudPush():cloudSoon(3000)});
 
@@ -2204,6 +2223,8 @@ document.addEventListener('click',e=>{
     case 'cloud-link': cloudLinkSheet(); break;
     case 'cloud-save': cloudLink($('#cl-token').value); break;
     case 'cloud-reuse': cloudLink(growthToken()); break;
+    case 'tok-toggle': tokShown=!tokShown; saveCloud({}); break;
+    case 'tok-copy': tokCopy(); break;
     case 'cloud-now': cloudPush(true); break;
     case 'cloud-restore': cloudRestore(); break;
     case 'cloud-keep': {const imp=S.imp; S.imp=null; if(imp) cloudResolved(imp); closeSheet(()=>{cloudChanged();render()}); break;}
