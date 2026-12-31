@@ -259,7 +259,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .seg button.on.t-plain{color:var(--blue)}
 .field{display:flex;align-items:center;gap:10px;border-radius:14px;padding:0 14px;min-height:48px;color:var(--muted)}
 .field input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--text);outline:none;min-width:0;height:46px}
-.field input::placeholder{color:var(--muted)}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+/* سطرين الملاحظة بيدخلوا في نفس ارتفاع الخانة، عشان لوحة الأرقام ماتتحركش وانت بتكتب */
+.field textarea{flex:1;border:0;background:none;font:inherit;font-size:16px;line-height:21px;color:var(--text);outline:none;min-width:0;height:21px;max-height:42px;padding:0;margin:0;resize:none;display:block;scrollbar-width:none}
+.field textarea::-webkit-scrollbar{display:none}
 .memchip{align-self:flex-start;font-size:13px;color:var(--violet);background:var(--violet-soft);padding:6px 12px;border-radius:10px;font-weight:600}
 .save{display:block;margin:11px 16px 13px;height:73px;border-radius:20px;font-size:22px;font-weight:700;width:calc(100% - 32px);flex:none;transition:opacity .15s;color:#fff}
 .save.take{background:linear-gradient(140deg,#5cc266,#2e9e3c)}
@@ -487,13 +490,15 @@ download2:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7 9l5-5 5 5
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const S={cash:[],periods:[],pid:null,crpt:null,customers:[],txs:[],view:'home',cid:null,q:'',sort:'recent',showArch:false,curF:'all',txLimit:100,calc:null,rep:null,imp:null};
-let settings={theme:'system',shop:'كناشي',currency:'KWD',cashCurrency:'KWD',uiScale:1,lastBackup:0,backupSnooze:0};
+let settings={theme:'system',shop:'كناشي',currency:'KWD',cashCurrency:'KWD',uiScale:0.9,lastBackup:0,backupSnooze:0};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('daftar-settings')||'{}'))}catch(e){}
 // الاسم الافتراضي القديم بيتحوّل للجديد، والاسم اللي المستخدم كتبه بنفسه بيفضل. أسماء التخزين (daftar-*) ثابتة عشان البيانات.
 const shopName=n=>!n||n==='دفتري'?'كناشي':n; settings.shop=shopName(settings.shop);
 function saveSettings(){try{localStorage.setItem('daftar-settings',JSON.stringify(settings))}catch(e){}}
 if(!settings.v3){settings.currency='KWD'; if(!settings.cashCurrency) settings.cashCurrency='KWD'; settings.v3=1; saveSettings()}
-function applyScale(){const z=Number(settings.uiScale)||1; document.documentElement.style.zoom=z===1?'':String(z)}
+// حجم الخط الافتراضي بقى «صغير»: اللي كان على «عادي» (الافتراضي القديم) بيتنقل مرة واحدة، وأي اختيار بعد كده بيفضل زي ما هو
+if(!settings.v4){if(Number(settings.uiScale)===1) settings.uiScale=0.9; settings.v4=1; saveSettings()}
+function applyScale(){const z=Number(settings.uiScale)||0.9; document.documentElement.style.zoom=z===1?'':String(z)}
 const CUR={EGP:{label:'ج.م.',short:'ج.م',name:'جنيه',dec:2},KWD:{label:'د.ك',short:'د.ك',name:'دينار',dec:3}};
 const UNIT=1000; // المبالغ متخزنة بالجزء من الألف عشان تكفي فلوس الدينار
 const curOf=code=>CUR[code]||CUR[settings.currency]||CUR.EGP;
@@ -914,7 +919,7 @@ function trimNum(v){const f=10**calcDec();return String(Math.round(v*f)/f)}
 function openCalc(type,editId){
   const t=editId?getT(editId):null, c=getC(S.cid);
   S.calc={type:t?t.type:type,cur:ccode(c),editId:editId||null,expr:'',note:t?t.note||'':'',date:t?t.date:Date.now(),dateTouched:!!t,mem:0,fresh:!!t};
-  if(t) S.calc.expr=trimNum(t.amount/UNIT);
+  if(t){S.calc.expr=trimNum(t.amount/UNIT); initAutoNote()}
   delete scrollMem.calc;
   go('calc');
 }
@@ -965,7 +970,7 @@ function renderCalc(){
         <div class="seg" role="radiogroup" aria-label="نوع المعاملة">
           ${types.map(([v,l])=>`<button class="t-${tclass(v)} ${k.type===v?'on':''}" data-act="ctype" data-t="${v}">${l}</button>`).join('')}
         </div>
-        <label class="field glass">${IC.note}<input id="cnote" placeholder="ملاحظة (اختياري)" value="${esc(k.note)}" maxlength="200" autocomplete="off" enterkeyhint="done"></label>
+        <label class="field glass">${IC.note}<textarea id="cnote" rows="1" placeholder="ملاحظة (اختياري)" maxlength="200" autocomplete="off" enterkeyhint="done">${esc(k.note)}</textarea></label>
         <label class="field glass">${IC.clock}<input id="cdate" type="datetime-local" value="${toLocalInput(k.date)}"></label>
         <button class="memchip" id="memchip" data-act="k" data-k="MR" hidden></button>
       </div>
@@ -994,10 +999,10 @@ function renderCalc(){
       <button class="key op" data-act="k" data-k="+">+</button>
     </div>
   </div>`;
-  $('#cnote').addEventListener('input',e=>{S.calc.note=e.target.value});
+  $('#cnote').addEventListener('input',e=>{S.calc.note=e.target.value; S.calc.autoNote=null; fitNote()});
   $('#cnote').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); if(!$('#save').disabled) saveTx()}});
   $('#cdate').addEventListener('change',e=>{const v=new Date(e.target.value).getTime(); if(!isNaN(v)){S.calc.date=v;S.calc.dateTouched=true}});
-  updateCalc();
+  fitNote(); updateCalc();
 }
 function updateCalc(){
   const k=S.calc; if(!k) return;
@@ -1044,7 +1049,7 @@ function applyKey(key,e){
     if(/[0-9]/.test(last)) e+='%';
   }else if(key==='AC'){e=''}
   else if(key==='BS'){e=e.slice(0,-1)}
-  else if(key==='='){const v=evalExpr(e); if(isFinite(v)){e=v>0?trimNum(v):''; k.fresh=true}}
+  else if(key==='='){const v=evalExpr(e); if(isFinite(v)){e=v>0?trimNum(v):''; k.fresh=true; k.carry=e}}
   else if(key==='M+'||key==='M-'){
     const v=evalExpr(e); if(!isFinite(v)) return;
     k.mem=Number(trimNum(k.mem+(key==='M+'?v:-v))); k.fresh=true;
@@ -1055,17 +1060,48 @@ function applyKey(key,e){
   if(e.length>40) return;
   k.expr=e; syncAutoNote(key); updateCalc();
 }
-// أول رقم قبل علامة الضرب بيتكتب في الملاحظة تلقائي وجنبه كلمة «الف» (من غير ما يمسح ملاحظة كتبتها بإيدك)
+// الملاحظة التلقائية من عملية الضرب: 83×5.8 ← سطر «83 الف» وتحته السعر «5.800» (من غير ما تمسح ملاحظة كتبتها بإيدك)
+// k.autoNote = آخر ملاحظة كتبها التطبيق، و k.base = العدد والسعر والمبلغ اللي الملاحظة محسوبة عليهم
+const AUTO_NOTE=/^(\d+(?:\.\d+)?)\s*[اأ]لف(?:\s+(\d+(?:\.\d+)?))?$/;
+function autoNoteText(num,price){
+  if(!price) return num+' الف';
+  return num+' الف\n'+price.toFixed(Math.max(3,(String(price).split('.')[1]||'').length));
+}
+function fitNote(){
+  const el=$('#cnote'); if(!el) return;
+  el.style.height='21px'; if(el.scrollHeight>22) el.style.height='42px';
+}
+function setAutoNote(val){
+  const k=S.calc, el=$('#cnote'); k.note=k.autoNote=val; if(el){el.value=val; fitNote()}
+}
+// عند فتح معاملة للتعديل: لو ملاحظتها من النوع التلقائي بنعرف منها العدد والسعر. القديمة اللي من غير سعر بنحسبه من المبلغ
+function initAutoNote(){
+  const k=S.calc, m=k.note.trim().match(AUTO_NOTE); k.carry=k.expr; if(!m) return;
+  const total=Number(k.expr), num=Number(m[1]); let price=Number(m[2])||0;
+  if(!price&&num>0){const p=Math.round(total/num*1000)/1000; if(Math.abs(p*num-total)<1e-6) price=p}
+  k.autoNote=k.note; k.base={num:m[1],price,total};
+}
 function syncAutoNote(key){
-  const k=S.calc, inp=$('#cnote'); if(!k) return;
-  const i=k.expr.indexOf('×');
-  const num=i>0?k.expr.slice(0,i).split(/[+−÷]/).pop().replace(/%$/,'').replace(/\.$/,''):'', val=num?num+' الف':'';
-  const free=k.note.trim()===''||k.note===k.autoNote;
-  if(val){
-    if(free){k.note=val; k.autoNote=val; if(inp) inp.value=val}
-  }else if((key==='BS'||key==='AC')&&k.autoNote&&k.note===k.autoNote){
-    k.note=''; k.autoNote=null; if(inp) inp.value='';
+  const k=S.calc; if(!k||key==='='||key==='M+'||key==='M-') return;
+  // المبلغ الجاهز (اتفتح للتعديل أو ناتج «=») مش عدد آلاف، فلو اتضرب في رقم مايتكتبش كأنه عدد
+  if(k.carry&&!(k.expr===k.carry||(k.expr.startsWith(k.carry)&&/[+−×÷%]/.test(k.expr[k.carry.length])))) k.carry='';
+  const i=k.expr.indexOf('×'), v=evalExpr(k.expr);
+  const num=i>0&&!k.carry?k.expr.slice(0,i).split(/[+−÷]/).pop().replace(/%$/,'').replace(/\.$/,''):'';
+  if(num){
+    if(k.note.trim()!==''&&k.note!==k.autoNote) return;
+    const m=k.expr.slice(i+1).match(/^([0-9.]+)(?!%|[0-9.])/), price=m?parseFloat(m[1])||0:0;
+    if(price) k.base={num,price,total:v};
+    return setAutoNote(autoNoteText(num,price));
   }
+  // مبلغ من غير ضرب: الملاحظة القديمة مابقتش مظبوطة. لو المبلغ عدد صحيح من الآلاف بنفس السعر بيتحسب، غير كده بتتمسح
+  if(k.autoNote==null||k.note!==k.autoNote) return;
+  const b=k.base; let val='';
+  if(b&&v>0){
+    const n=b.price?Math.round(v/b.price):0;
+    if(v===b.total) val=autoNoteText(b.num,b.price);
+    else if(n>0&&Math.abs(n*b.price-v)<1e-6) val=autoNoteText(String(n),b.price);
+  }
+  setAutoNote(val);
 }
 // الحفظ من غير أي رسالة منبثقة: بيرجع للصفحة اللي قبلها والمعاملة بتظهر في السجل على طول.
 // k.saving بيمنع تسجيل المعاملة مرتين لو الزرار اتداس بسرعة مرتين.
@@ -1147,7 +1183,7 @@ function renderCash(){
 function openCashCalc(type,editId){
   const t=editId?getCash(editId):null;
   S.calc={book:'cash',type:t?t.type:type,cur:cashCur(),editId:editId||null,expr:'',note:t?t.note||'':'',date:t?t.date:Date.now(),dateTouched:!!t,mem:0,fresh:!!t};
-  if(t) S.calc.expr=trimNum(t.amount/UNIT);
+  if(t){S.calc.expr=trimNum(t.amount/UNIT); initAutoNote()}
   delete scrollMem.calc;
   go('calc',{cid:null});
 }
@@ -1171,7 +1207,7 @@ function cashTxSheet(id){
   openSheet(`<h3><span>${o?'مصروف':'دخل'}</span><span class="${o?'red':'green'}">${money(t.amount,code)}</span></h3>
     <div class="kv"><span class="k">التاريخ</span><span>${cashDate(t.date)}</span></div>
     <div class="kv"><span class="k">الرصيد بعدها</span><span class="${cashCls(run)}">${money(run,code,true)}</span></div>
-    ${t.note?`<div class="kv"><span class="k">ملاحظة</span><span>${esc(t.note)}</span></div>`:''}
+    ${t.note?`<div class="kv"><span class="k">ملاحظة</span><span style="white-space:pre-line">${esc(t.note)}</span></div>`:''}
     ${t.period?`<div class="small-note" style="margin-top:12px">المعاملة دي في فترة مقفولة، فمش بتتعدّل (موجودة في «الفترات السابقة»).</div>`:`<div style="height:8px"></div>
     <button class="opt" data-act="cash-edit" data-id="${t.id}">${IC.edit}تعديل المعاملة</button>
     <button class="opt danger" data-act="cash-del" data-id="${t.id}">${IC.trash}حذف المعاملة</button>`}`);
@@ -1323,7 +1359,7 @@ function renderMore(){
         <label class="flabel">المظهر</label>
         ${segOf([['system','تلقائي'],['light','فاتح'],['dark','داكن']],settings.theme,'theme')}
         <label class="flabel" style="margin-top:14px">حجم الخط</label>
-        ${segOf([[0.8,'أصغر'],[0.9,'صغير'],[1,'عادي'],[1.1,'كبير']],Number(settings.uiScale)||1,'ui-scale')}
+        ${segOf([[0.8,'أصغر'],[0.9,'صغير'],[1,'عادي'],[1.1,'كبير']],Number(settings.uiScale)||0.9,'ui-scale')}
       </div>
       <div class="card set">
         ${setHead(IC.pdf,'c-red','التقارير')}
@@ -1429,7 +1465,7 @@ function txSheet(id){
   openSheet(`<h3><span>${t.type==='give'?'أعطيت':'أخذت'}</span><span class="${t.type==='give'?'red':'green'}">${money(t.amount,k)}</span></h3>
     <div class="kv"><span class="k">التاريخ</span><span>${dateLabel(t.date)}</span></div>
     <div class="kv"><span class="k">الرصيد بعدها</span><span><span class="${balCls(run)}">${money(run,k)}</span> ${balPill(run)}</span></div>
-    ${t.note?`<div class="kv"><span class="k">ملاحظة</span><span>${esc(t.note)}</span></div>`:''}
+    ${t.note?`<div class="kv"><span class="k">ملاحظة</span><span style="white-space:pre-line">${esc(t.note)}</span></div>`:''}
     <div style="height:8px"></div>
     <button class="opt" data-act="edit-tx" data-id="${t.id}">${IC.edit}تعديل المعاملة</button>
     <button class="opt danger" data-act="del-tx" data-id="${t.id}">${IC.trash}حذف المعاملة</button>`);
@@ -2431,7 +2467,7 @@ document.addEventListener('pointerdown',e=>{
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sheet){closeSheet();return}
-  if(S.view!=='calc'||sheet||e.target.tagName==='INPUT') return;
+  if(S.view!=='calc'||sheet||/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   const map={'/':'÷','*':'×','x':'×','-':'−','+':'+','%':'%','.':'.',',':'.','=':'=','Backspace':'BS','Delete':'AC','c':'AC'};
   if(/^[0-9]$/.test(e.key)) pressKey(e.key);
   else if(e.key==='Enter'){ if(!$('#save').disabled) saveTx() }
